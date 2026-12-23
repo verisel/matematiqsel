@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>10, 100, 1000 ile kısa yoldan çarpma ve bölme</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&family=Inter:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="motor.css?v=3">
+</head>
+<body>
+<script src="motor.js?v=2"></script>
+<script>
+{
+/* Ondalık sayılar tam sayı (m) ve ondalık basamak sayısı (s) ile tutulur: değer = m / 10^s.
+   Böylece kayan nokta hatası olmaz. */
+const yaz = (m, s) => {
+  if (s <= 0) return String(m * 10 ** -s);
+  while (s > 0 && m % 10 === 0){ m /= 10; s--; }
+  if (!s) return String(m);
+  const t = String(m).padStart(s + 1, '0');
+  return t.slice(0, -s) + ',' + t.slice(-s);
+};
+const kay = (x, k) => yaz(x.m, x.s - k);                 // k > 0: 10^k ile çarp; k < 0: böl
+const sayi = (R, tamMax, ondMin, ondMax) => {            // son ondalık basamağı 0 olmayan sayı
+  const s = R.ri(ondMin, ondMax); let f = '';
+  for (let i = 0; i < s; i++) f += i === s - 1 ? R.ri(1, 9) : R.ri(0, 9);
+  const t = R.ri(s ? 0 : 1, tamMax);
+  return {m: +(String(t) + f), s};
+};
+const metin = x => yaz(x.m, x.s);
+const UC = k => 10 ** Math.abs(k);
+
+/* yanlış seçenekler: yanlış yöne kaydırma, eksik/fazla kaydırma, "sona sıfır ekleme" hatası */
+function secenekler(x, k){
+  const dogru = kay(x, k), l = [dogru];
+  const ekle = v => { if (v && !l.includes(v)) l.push(v); };
+  ekle(kay(x, -k));
+  ekle(kay(x, k > 0 ? k - 1 : k + 1));
+  ekle(kay(x, k > 0 ? k + 1 : k - 1));
+  if (k > 0 && x.s > 0) ekle(metin(x) + '0'.repeat(k));
+  if (k < 0) ekle('0,' + '0'.repeat(-k) + String(x.m));
+  for (let d = 2; l.length < 4; d++) ekle(kay(x, k > 0 ? k + d : k - d));
+  return l.slice(0, 4);
+}
+function aciklama(x, k){
+  const sonuc = kay(x, k), yon = k > 0 ? 'sağa' : 'sola';
+  const tam = metin(x).split(',')[0], tamUz = tam === '0' ? 0 : tam.length;
+  const bos = k > 0 ? Math.max(0, k - x.s) : Math.max(0, -k - tamUz + 1);
+  return `${UC(k)} ile ${k > 0 ? 'çarpınca' : 'bölünce'} virgül <b>${Math.abs(k)}</b> basamak ${yon} kayar${bos ? '; boş kalan basamaklara 0 yazılır' : ''}: ${metin(x)} ${k > 0 ? '×' : '÷'} ${UC(k)} = <b>${sonuc}</b>.`;
+}
+
+/* basamak tablosu: üstte ilk sayı, altta sonuç (ya da ?) */
+const AD = {4: 'On binler', 3: 'Binler', 2: 'Yüzler', 1: 'Onlar', 0: 'Birler', '-1': 'Onda birler', '-2': 'Yüzde birler', '-3': 'Binde birler', '-4': 'On binde birler', '-5': 'Yüz binde birler'};
+const basamaklar = t => { const [i, f = ''] = t.split(','), o = {}; [...i].forEach((d, n) => o[i.length - 1 - n] = d); [...f].forEach((d, n) => o[-1 - n] = d); return o; };
+function tablo(ust, alt, altGizli){
+  const A = basamaklar(ust), B = basamaklar(alt), p = [...Object.keys(A), ...Object.keys(B)].map(Number);
+  const hi = Math.max(0, ...p), lo = Math.min(-1, ...p), sut = [];
+  for (let q = hi; q >= lo; q--) sut.push(q);
+  const w = Math.min(84, 700 / sut.length), W = sut.length * w + 20;
+  let s = `<svg viewBox="0 0 ${W} 196" role="img" aria-label="Basamak tablosu">`;
+  sut.forEach((q, i) => {
+    const x = i * w + (q < 0 ? 20 : 0);
+    s += `<rect x="${x}" y="2" width="${w - 4}" height="38" rx="6" fill="${q < 0 ? '#dbe4ff' : '#dfe7f2'}"/><text x="${x + (w - 4) / 2}" y="25" text-anchor="middle" font-size="${Math.min(12, w / 7)}" font-weight="700" fill="#0d1530">${AD[q]}</text>`;
+    s += `<rect x="${x}" y="46" width="${w - 4}" height="66" rx="8" fill="#fff" stroke="#c9d3e1" stroke-width="2"/><text x="${x + (w - 4) / 2}" y="92" text-anchor="middle" font-size="34" font-weight="800" fill="#0d1530">${A[q] ?? ''}</text>`;
+    s += `<rect x="${x}" y="122" width="${w - 4}" height="66" rx="8" fill="${altGizli ? '#fff4d6' : '#e8f7ef'}" stroke="${altGizli ? '#f5b942' : '#13998c'}" stroke-width="2"/><text x="${x + (w - 4) / 2}" y="168" text-anchor="middle" font-size="34" font-weight="800" fill="#0d1530">${altGizli ? '' : (B[q] ?? '')}</text>`;
+    if (q === 0){ s += `<text x="${x + w + 2}" y="96" font-size="38" font-weight="800" fill="#e5332a">,</text><text x="${x + w + 2}" y="172" font-size="38" font-weight="800" fill="#e5332a">,</text>`; }
+  });
+  return s + '</svg>';
+}
+
+/* problem bağlamları */
+const URUN = [['kalem', 7.25], ['defter', 18.5], ['silgi', 4.75], ['çikolata', 32.75], ['meyve suyu', 12.4], ['kurşun kalem', 3.6]];
+const ISIM = ['Ece', 'Kerem', 'Zeynep', 'Mert', 'Defne', 'Alp', 'Elif', 'Can'];
+const ondalik = v => { const t = String(v).split('.'); return {m: +(t[0] + (t[1] || '')), s: (t[1] || '').length}; };
+
+Motor({
+  baslik: '10, 100, 1000 ile kısa yoldan çarpma ve bölme',
+  alt: '6. sınıf · Sayılar ve Nicelikler (2) · Kitap s. 137 ve s. 142',
+  turler: [
+    {ad: 'Kısa yoldan çarpma', uret(R){
+      const x = sayi(R, 99, 1, 3), k = R.ri(1, 3);
+      return {soru: `${metin(x)} × ${UC(k)} = ?`, gorsel: tablo(metin(x), kay(x, k), true), secenek: secenekler(x, k), aciklama: aciklama(x, k)};
+    }},
+    {ad: 'Kısa yoldan bölme', uret(R){
+      const x = sayi(R, 999, 0, 2), k = -R.ri(1, 3);
+      return {soru: `${metin(x)} ÷ ${UC(k)} = ?`, gorsel: tablo(metin(x), kay(x, k), true), secenek: secenekler(x, k), aciklama: aciklama(x, k)};
+    }},
+    {ad: 'Hangi işlem yapıldı?', uret(R){
+      const x = sayi(R, 99, 1, 2), k = R.sec([1, 2, 3, -1, -2]);
+      const op = j => `${j > 0 ? '×' : '÷'} ${UC(j)}`;
+      const l = [op(k), op(-k), ...R.karistir([1, 2, 3, -1, -2, -3].filter(j => j !== k && j !== -k)).slice(0, 2).map(op)];
+      return {soru: `Üst satırdaki sayıya hangi işlem uygulanınca alt satırdaki sayı elde edilir?`, gorsel: tablo(metin(x), kay(x, k), false),
+        secenek: l, aciklama: `Rakamlar ${Math.abs(k)} basamak ${k > 0 ? 'sola, yani büyük basamaklara' : 'sağa, yani küçük basamaklara'} geçmiş: ${metin(x)} ${op(k)} = ${kay(x, k)}.`};
+    }},
+    {ad: 'Eksik sayıyı bul', uret(R){
+      const x = sayi(R, 99, 1, 3), k = R.sec([1, 2, 3, -1, -2, -3]), isl = k > 0 ? '×' : '÷';
+      return {soru: `${metin(x)} ${isl} <b>?</b> = ${kay(x, k)}`, secenek: [UC(k), ...[10, 100, 1000, 10000].filter(n => n !== UC(k))].slice(0, 4).map(String),
+        aciklama: `Virgül ${Math.abs(k)} basamak ${k > 0 ? 'sağa' : 'sola'} kaymış; bu yüzden eksik sayı ${UC(k)}.`};
+    }},
+    {ad: 'Hata avcısı', uret(R){
+      const ifade = (x, k, v) => `${metin(x)} ${k > 0 ? '×' : '÷'} ${UC(k)} = ${v}`;
+      const a = sayi(R, 99, 1, 2), ka = R.sec([1, 2, 3, -1, -2]);
+      const b = sayi(R, 99, 1, 2), kb = R.sec([1, 2, 3]);
+      const c = sayi(R, 99, 1, 2), kc = R.sec([-1, -2, -3]);
+      const d = sayi(R, 99, 1, 2), kd = R.sec([2, 3]);
+      const yanlislar = [ifade(b, kb, metin(b) + '0'.repeat(kb)), ifade(c, kc, kay(c, -kc)), ifade(d, kd, kay(d, kd - 1))];
+      return {soru: 'Aşağıdaki işlemlerden hangisi <b>doğrudur</b>?', secenek: [ifade(a, ka, kay(a, ka)), ...yanlislar],
+        aciklama: `${ifade(a, ka, kay(a, ka))} doğrudur. Diğerlerinde ya sona sıfır eklenmiş, ya virgül yanlış yöne ya da eksik kaydırılmış.`};
+    }},
+    {ad: 'Gerçek yaşam problemi', uret(R){
+      const t = R.ri(0, 3), n = R.sec([10, 100, 1000]), k = String(n).length - 1;
+      if (t === 0){ const [u, f] = R.sec(URUN), x = ondalik(f);
+        return {soru: `Tanesi ${metin(x)} TL olan ${u} ürününden ${n} adet alınıyor. Toplam kaç TL ödenir?`, secenek: secenekler(x, k).map(v => v + ' TL'), aciklama: aciklama(x, k)}; }
+      if (t === 1){ const ad = R.sec(ISIM), adim = {m: R.ri(35, 75), s: 2};
+        return {soru: `Bir adımı ${metin(adim)} m olan ${ad}, ${n} adım atarsa kaç metre yürür?`, secenek: secenekler(adim, k).map(v => v + ' m'), aciklama: aciklama(adim, k)}; }
+      if (t === 2){ const x = sayi(R, 999, 1, 1);
+        return {soru: `${metin(x)} litre ayran ${n} bardağa eşit olarak dolduruluyor. Bir bardakta kaç litre ayran olur?`, secenek: secenekler(x, -k).map(v => v + ' L'), aciklama: aciklama(x, -k)}; }
+      const x = {m: R.ri(1500, 9999) * 10, s: 2}, n2 = R.sec([10, 100]), k2 = String(n2).length - 1;
+      return {soru: `Bir okul gezisi için toplanan ${metin(x)} TL, ${n2} öğrenciye eşit olarak bölünüyor. Kişi başı kaç TL düşer?`, secenek: secenekler(x, -k2).map(v => v + ' TL'), aciklama: aciklama(x, -k2)};
+    }},
+  ]
+});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gerçek yaşam problemleri</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&family=Inter:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="motor.css?v=3">
+</head>
+<body>
+<script src="motor.js?v=2"></script>
+<script>
+{
+const ekok = (a, b) => a / R.ebob(a, b) * b;
+/* bahçe: L eş sütun; ilk p sütun renk1, sonraki g sütun renk2 */
+function bahce(L, p, g, etiket1, etiket2){
+  const W = 600, H = 160, x0 = 60, w = W / L;
+  let s = `<svg viewBox="0 0 720 230" role="img" aria-label="Bahçe modeli">`;
+  for (let i = 0; i < L; i++){
+    const f = i < p ? '#f5b942' : i < p + g ? '#e5332a' : '#d9f2e1';
+    s += `<rect x="${x0 + i * w}" y="20" width="${w}" height="${H}" fill="${f}" stroke="#2f6b3f" stroke-width="1.5"/>`;
+  }
+  s += `<rect x="${x0}" y="20" width="${W}" height="${H}" fill="none" stroke="#2f6b3f" stroke-width="4"/>`;
+  s += `<rect x="${x0}" y="196" width="16" height="16" fill="#f5b942"/><text x="${x0 + 22}" y="209" font-size="15" font-weight="700">${etiket1}</text>`;
+  s += `<rect x="${x0 + 200}" y="196" width="16" height="16" fill="#e5332a"/><text x="${x0 + 222}" y="209" font-size="15" font-weight="700">${etiket2}</text>`;
+  s += `<rect x="${x0 + 380}" y="196" width="16" height="16" fill="#d9f2e1" stroke="#2f6b3f"/><text x="${x0 + 402}" y="209" font-size="15" font-weight="700">boş</text>`;
+  return s + '</svg>';
+}
+/* alan modeli: b sütun × d satır; ilk a sütun açık renk, içinde ilk c satır koyu */
+function alan(a, b, c, d){
+  const W = 420, H = 260, x0 = 150, y0 = 10, cw = W / b, rh = H / d;
+  let s = `<svg viewBox="0 0 720 290" role="img" aria-label="Alan modeli">`;
+  for (let i = 0; i < b; i++) for (let j = 0; j < d; j++){
+    const f = i < a ? (j < c ? '#16a34a' : '#bfe8c9') : '#fff';
+    s += `<rect x="${x0 + i * cw}" y="${y0 + j * rh}" width="${cw}" height="${rh}" fill="${f}" stroke="#9fb3c8"/>`;
+  }
+  s += `<rect x="${x0}" y="${y0}" width="${W}" height="${H}" fill="none" stroke="#0d1530" stroke-width="3"/>`;
+  for (let i = 1; i < b; i++) s += `<line x1="${x0 + i * cw}" x2="${x0 + i * cw}" y1="${y0}" y2="${y0 + H}" stroke="#0d1530" stroke-width="2"/>`;
+  return s + '</svg>';
+}
+/* yüzlük: a sütun mavi, b satır sarı, kesişim yeşil */
+function carpimModel(a, b){
+  const u = 24, x0 = 220, y0 = 10;
+  let s = `<svg viewBox="0 0 720 260" role="img" aria-label="Yüzlük modelde çarpma">`;
+  for (let c = 0; c < 10; c++) for (let r = 0; r < 10; r++){
+    const A = c < a, Bb = r < b, f = A && Bb ? '#16a34a' : A ? '#a9c1ff' : Bb ? '#ffe08a' : '#fff';
+    s += `<rect x="${x0 + c * u}" y="${y0 + r * u}" width="${u}" height="${u}" fill="${f}" stroke="#9fb3c8"/>`;
+  }
+  s += `<rect x="${x0}" y="${y0}" width="${10 * u}" height="${10 * u}" fill="none" stroke="#0d1530" stroke-width="2.5"/>`;
+  s += `<text x="${x0 - 14}" y="${y0 + b * u / 2 + 5}" text-anchor="end" font-size="18" font-weight="800">0,${b}</text>`;
+  s += `<text x="${x0 + a * u / 2}" y="${y0 + 10 * u + 22}" text-anchor="middle" font-size="18" font-weight="800">0,${a}</text>`;
+  return s + '</svg>';
+}
+function fis(urun, fiyat, kg){
+  return `<svg viewBox="0 0 420 200" style="max-width:26.25rem" role="img" aria-label="Alışveriş fişi"><rect x="60" y="10" width="300" height="180" rx="10" fill="#fff" stroke="#0d1530" stroke-width="2"/>
+    <text x="210" y="44" text-anchor="middle" font-size="18" font-weight="800">MANAV</text><line x1="80" x2="340" y1="58" y2="58" stroke="#9fb3c8" stroke-dasharray="6 4"/>
+    <text x="84" y="92" font-size="16" font-weight="700">${urun}</text><text x="336" y="92" text-anchor="end" font-size="16">${fiyat} TL / kg</text>
+    <text x="84" y="124" font-size="16" font-weight="700">Miktar</text><text x="336" y="124" text-anchor="end" font-size="16">${kg} kg</text>
+    <line x1="80" x2="340" y1="140" y2="140" stroke="#9fb3c8" stroke-dasharray="6 4"/><text x="84" y="170" font-size="18" font-weight="800">TOPLAM</text><text x="336" y="170" text-anchor="end" font-size="20" font-weight="800" fill="#e5332a">? TL</text></svg>`;
+}
+function siseler(V, s){
+  return `<svg viewBox="0 0 620 170" style="max-width:38.75rem" role="img" aria-label="Bidon ve şişeler"><path d="M30 30 h120 v120 h-120z" fill="#cfe3ff" stroke="#0d1530" stroke-width="3"/><text x="90" y="98" text-anchor="middle" font-size="20" font-weight="800">${V} L</text>
+    <path d="M175 90 h60 m-12 -10 l12 10 -12 10" stroke="#0d1530" stroke-width="3" fill="none"/>
+    ${[0, 1, 2, 3, 4].map(i => `<path d="M${270 + i * 62} 40 h14 v14 l10 12 v74 h-34 v-74 l10 -12z" fill="#f4f6fb" stroke="#0d1530" stroke-width="2.5"/><text x="${277 + i * 62}" y="118" text-anchor="middle" font-size="12" font-weight="800">${s} L</text>`).join('')}
+    <text x="590" y="110" font-size="26" font-weight="800">…</text></svg>`;
+}
+function indirim(P, k){
+  const parca = k % 10 === 0 ? 10 : 20, ind = k * parca / 100, W = 600, w = W / parca;
+  let s = `<svg viewBox="0 0 700 150" role="img" aria-label="Fiyat şeridi">`;
+  for (let i = 0; i < parca; i++) s += `<rect x="${50 + i * w}" y="40" width="${w}" height="50" fill="${i >= parca - ind ? '#e5332a' : '#13998c'}" opacity="${i >= parca - ind ? .75 : .85}" stroke="#fff" stroke-width="2"/>`;
+  s += `<rect x="50" y="40" width="${W}" height="50" fill="none" stroke="#0d1530" stroke-width="2.5"/><text x="350" y="28" text-anchor="middle" font-size="17" font-weight="800">Etiket fiyatı: ${P} TL (%100)</text>`;
+  s += `<text x="${50 + (parca - ind / 2) * w}" y="118" text-anchor="middle" font-size="16" font-weight="800" fill="#e5332a">%${k} indirim</text>`;
+  return s + '</svg>';
+}
+Motor({
+  baslik: 'Gerçek yaşam problemleri',
+  alt: '6. sınıf · Sayılar ve Nicelikler (2)',
+  turler: [
+    {ad: 'Kesirlerle toplama ve çıkarma', uret(R){
+      const b = R.sec([2, 3, 4, 5, 6]), d = R.sec([4, 6, 8, 10, 12]); if (b === d) return null;
+      const L = ekok(b, d); if (L > 24) return null;
+      const a = R.ri(1, b - 1), c = R.ri(1, d - 1), p = a * L / b, g = c * L / d; if (p + g >= L) return null;
+      const bosMu = R.ri(0, 1) === 1, pay = bosMu ? L - p - g : p + g;
+      return {soru: `Bir bahçenin ${R.kesir(a, b)} kadarına papatya, ${R.kesir(c, d)} kadarına gül dikildi. ${bosMu ? 'Bahçenin boş kalan kısmı' : 'Çiçek dikilen kısım'} bahçenin kaçta kaçıdır?`,
+        gorsel: bahce(L, p, g, `papatya (${a}/${b})`, `gül (${c}/${d})`),
+        secenek: [R.kesir(pay, L), R.kesir(a + c, b + d), R.kesir(bosMu ? p + g : L - p - g, L), R.kesir(a + c, L)],
+        aciklama: `Paydalar ${L}'de eşitlenir: ${R.kesir(p, L, false)} + ${R.kesir(g, L, false)} = ${R.kesir(p + g, L, false)}${bosMu ? `; boş kısım 1 − ${R.kesir(p + g, L, false)} = ${R.kesir(L - p - g, L, false)}` : ''}${R.ebob(pay, L) > 1 ? ' = ' + R.kesir(pay, L) : ''}.`};
+    }},
+    {ad: 'Kesrin kesri', uret(R){
+      const b = R.ri(2, 6), d = R.ri(2, 5), a = R.ri(1, b - 1), c = R.ri(1, d - 1);
+      return {soru: `Bir bahçenin ${R.kesir(a, b)} kadarına sebze ekildi. Sebze alanının ${R.kesir(c, d)} kadarı domatestir. Domates bahçenin kaçta kaçıdır?`,
+        gorsel: alan(a, b, c, d),
+        secenek: [R.kesir(a * c, b * d), R.kesir(a + c, b + d), R.kesir(c, d), R.kesir(a * d, b * c)],
+        aciklama: `${R.kesir(a, b)} × ${R.kesir(c, d)} = ${R.kesir(a * c, b * d, false)}${R.ebob(a * c, b * d) > 1 ? ' = ' + R.kesir(a * c, b * d) : ''}. Koyu yeşil kareler bütünün ${a * c} / ${b * d} kadarıdır.`};
+    }},
+    {ad: 'Yüzlük modelle çarpma', uret(R){
+      const a = R.ri(2, 9), b = R.ri(2, 9), n = a * b;
+      return {soru: `0,${a} × 0,${b} işleminin sonucu kaçtır?`, gorsel: carpimModel(a, b),
+        secenek: [R.dc(n / 100), R.dc(n / 10), R.dc(n / 1000), `0,${a + b}`],
+        aciklama: `Mavi (0,${a}) ile sarının (0,${b}) kesiştiği ${n} yeşil kare var: ${n} yüzde bir = ${R.dc(n / 100)}.`};
+    }},
+    {ad: 'Alışveriş: ondalık çarpma', uret(R){
+      const urun = R.sec(['Domates', 'Elma', 'Muz', 'Peynir', 'Zeytin', 'Çilek']), fiyat = R.ri(20, 160) + R.sec([0, 0, .5]), kg = R.sec([0.5, 1.5, 2.5, 0.25, 0.75, 1.2, 2.4, 3.5]);
+      const t = Math.round(fiyat * kg * 100) / 100;
+      return {soru: `${urun}: kilogramı ${R.dc(fiyat)} TL. ${R.dc(kg)} kg ${urun.toLocaleLowerCase('tr')} alan biri kaç TL öder?`, gorsel: fis(urun, R.dc(fiyat), R.dc(kg)),
+        secenek: [R.dc(t), R.dc(t * 10), R.dc(t / 10), R.dc(fiyat + kg)],
+        aciklama: `${R.dc(fiyat)} × ${R.dc(kg)} = ${R.dc(t)} TL.`};
+    }},
+    {ad: 'Şişelere bölme', uret(R){
+      const s = R.sec([0.25, 0.5, 0.75, 1.5, 2.5]), n = R.ri(4, 40), V = Math.round(n * s * 100) / 100;
+      return {soru: `${R.dc(V)} litrelik ayran ${R.dc(s)} litrelik şişelere dolduruluyor. Kaç şişe gerekir?`, gorsel: siseler(R.dc(V), R.dc(s)),
+        secenek: [String(n), String(n * 10), R.dc(V * s), String(n + R.sec([1, 2, -1]))],
+        aciklama: `${R.dc(V)} ÷ ${R.dc(s)} = ${n} şişe.`};
+    }},
+    {ad: 'Yüzde indirim', uret(R){
+      const k = R.sec([10, 20, 25, 30, 40, 50, 15]), P = R.ri(5, 60) * 20, ind = P * k / 100, sat = P - ind, sor = R.ri(0, 1);
+      return {soru: `Etiket fiyatı ${P} TL olan bir ayakkabıda %${k} indirim var. ${sor ? 'İndirimli fiyatı' : 'İndirim tutarı'} kaç TL'dir?`, gorsel: indirim(P, k),
+        secenek: sor ? [R.dc(sat), R.dc(ind), R.dc(P - k), R.dc(P * (100 + k) / 100)] : [R.dc(ind), R.dc(sat), String(k), R.dc(ind * 2)],
+        aciklama: `İndirim: ${P} × ${k} ÷ 100 = ${R.dc(ind)} TL. İndirimli fiyat: ${P} − ${R.dc(ind)} = ${R.dc(sat)} TL.`};
+    }},
+  ]
+});
+}
+</script>
+</body>
+</html>

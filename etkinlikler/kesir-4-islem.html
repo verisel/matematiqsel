@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>4 İşlem — işlemi seç, problemi çöz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&family=Inter:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--zemin:light-dark(#eef1f8,#0d1530);--kart:light-dark(#fff,#151c36);--yazi:light-dark(#111833,#e9edf8);--soluk:light-dark(#5d6782,#9aa5c4);
+  --cizgi:light-dark(#e2e6f0,#26304f);--doku:light-dark(#f4f6fb,#1a2342);--altin:#f5b942;
+  --top:#2563eb;--cik:#dc2626;--carp:#16a34a;--bol:#9333ea}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--zemin);color:var(--yazi);font:1rem/1.5 "Inter",system-ui,sans-serif;display:flex;flex-direction:column}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--altin);outline-offset:2px}
+header{display:flex;align-items:center;gap:0.875rem;padding:0.75rem 1.125rem;background:#0d1530;color:#fff;flex-wrap:wrap}
+header h1{margin:0;font:800 clamp(1.125rem,2.2vw,1.5rem)/1.15 "Plus Jakarta Sans",sans-serif}
+header p{margin:2px 0 0;font-size:0.8125rem;color:#9aa5c4}
+header .bas{flex:1}
+.sekme{display:flex;gap:0.25rem;background:#ffffff14;border-radius:0.75rem;padding:0.1875rem}
+.sekme button{border:0;background:none;color:#c9d2ea;border-radius:0.5625rem;padding:0.5rem 1rem;font-weight:700;font-size:0.875rem;min-height:2.5rem}
+.sekme button[aria-pressed=true]{background:var(--altin);color:#0d1530}
+main{flex:1;overflow:hidden;padding:clamp(0.5rem,1.6vh,1.5rem) clamp(0.625rem,2vw,1.5rem)}
+.kap{max-width:77.5rem;margin:0 auto;display:grid;gap:1.125rem}
+h2{margin:0;font:800 1.25rem/1.2 "Plus Jakarta Sans",sans-serif}
+.alt-bas{margin:-0.625rem 0 0;color:var(--soluk);font-size:0.875rem}
+/* kesir */
+.kr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;font-size:.9em;margin:0 2px;font-weight:700}
+.kr i{font-style:normal;padding:0 0.1875rem}.kr i:first-child{border-bottom:2px solid currentColor}
+/* özet kartları */
+.kartlar{display:grid;grid-template-columns:repeat(4,1fr);gap:0.875rem}
+@media(max-width:900px){.kartlar{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.kartlar{grid-template-columns:1fr}}
+.ikart{background:var(--kart);border:1px solid var(--cizgi);border-top:0.375rem solid var(--r);border-radius:1rem;padding:1rem;display:flex;flex-direction:column;gap:0.75rem;box-shadow:0 1px 2px #0d153010}
+.ikart .ust{display:flex;align-items:center;gap:0.625rem}
+.ikart .isaret{width:2.75rem;height:2.75rem;border-radius:0.75rem;background:var(--r);color:#fff;display:grid;place-items:center;font:800 1.75rem/1 "Inter"}
+.ikart h3{margin:0;font:800 1.25rem "Plus Jakarta Sans",sans-serif}
+.ikart .ne{margin:0;font-size:0.875rem;color:var(--soluk)}
+.ikart h4{margin:0;font-size:0.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--soluk)}
+.cipler{display:flex;flex-wrap:wrap;gap:0.375rem}
+.cip{background:color-mix(in srgb,var(--r) 12%,transparent);color:var(--r);border:1px solid color-mix(in srgb,var(--r) 35%,transparent);border-radius:62.4375rem;padding:0.25rem 0.625rem;font-weight:700;font-size:0.84375rem}
+@media(prefers-color-scheme:dark){.cip{color:color-mix(in srgb,var(--r) 55%,#fff)}}
+.ornek{background:var(--doku);border-radius:0.75rem;padding:0.625rem 0.75rem;font-size:0.90625rem}
+.ornek mark{background:color-mix(in srgb,var(--r) 22%,transparent);color:inherit;border-radius:0.25rem;padding:0 0.1875rem;font-weight:700}
+.ornek .is{display:block;margin-top:0.375rem;font-weight:800;font-size:1rem}
+.kural{margin:0;font-size:0.875rem;border-left:0.1875rem solid var(--r);padding-left:0.625rem}
+.ikart svg{width:100%;height:auto;display:block}
+.ikart svg text{font-family:"Inter",sans-serif;fill:var(--yazi)}
+/* karşılaştırma */
+.kiyas{background:var(--kart);border:1px solid var(--cizgi);border-radius:1rem;padding:1rem;display:grid;gap:0.75rem}
+.kiyas .bas2{display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap}
+.kiyas .bas2 h2{flex:1}
+.kiyas button.yeni{border:0;border-radius:0.625rem;background:var(--altin);color:#0d1530;font-weight:800;padding:0.5625rem 1rem;min-height:2.625rem}
+.ktablo{display:grid;grid-template-columns:repeat(4,1fr);gap:0.625rem}
+@media(max-width:1050px){.ktablo{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.ktablo{grid-template-columns:1fr}}
+.khucre{border:1px solid var(--cizgi);border-left:0.3125rem solid var(--r);border-radius:0.75rem;padding:0.625rem 0.75rem;display:grid;gap:0.375rem;background:var(--doku)}
+.khucre .soru{font-size:0.9375rem}
+.khucre mark{background:color-mix(in srgb,var(--r) 22%,transparent);color:inherit;border-radius:0.25rem;padding:0 0.1875rem;font-weight:700}
+.khucre .sonuc{font:800 1.125rem "Inter";display:flex;align-items:center;gap:0.375rem;flex-wrap:wrap}
+.khucre svg{width:100%;height:auto;display:block}
+.khucre svg text{font-family:"Inter",sans-serif;fill:var(--yazi)}
+.uyari{margin:0;font-size:0.875rem;color:var(--soluk)}
+/* hangi işlem */
+.oyun{background:var(--kart);border:1px solid var(--cizgi);border-radius:1.125rem;padding:clamp(1rem,2.4vw,1.75rem);display:grid;gap:1rem;max-width:61.25rem;margin:0 auto;width:100%}
+.oyun .ust{display:flex;justify-content:space-between;align-items:center;gap:0.625rem;flex-wrap:wrap;color:var(--soluk);font-weight:700;font-size:0.875rem}
+.skor{background:var(--altin);color:#0d1530;border-radius:0.5rem;padding:0.25rem 0.75rem;font-weight:800}
+.cumle{margin:0;font:700 clamp(1.25rem,2.4vw,1.625rem)/1.5 "Plus Jakarta Sans",sans-serif}
+.cumle mark{background:transparent;color:inherit;border-radius:0.375rem;padding:0 0.25rem;transition:background .2s}
+.cumle.ipucu mark,.cumle.acik mark{background:color-mix(in srgb,var(--altin) 45%,transparent)}
+.cumle.acik mark{background:color-mix(in srgb,var(--r) 25%,transparent);box-shadow:inset 0 -0.1875rem 0 var(--r)}
+.secim{display:grid;grid-template-columns:repeat(4,1fr);gap:0.625rem}
+@media(max-width:620px){.secim{grid-template-columns:repeat(2,1fr)}}
+.secim button{border:2px solid var(--cizgi);background:var(--kart);border-radius:1rem;padding:0.875rem 0.625rem;display:grid;justify-items:center;gap:0.25rem;min-height:6rem}
+.secim button b{font:800 2.125rem/1 "Inter";color:var(--r)}
+.secim button span{font-weight:700;font-size:0.9375rem}
+.secim button:hover:not(:disabled){border-color:var(--r)}
+.secim button.dogru{border-color:var(--r);background:color-mix(in srgb,var(--r) 12%,var(--kart))}
+.secim button.yanlis{border-color:#9aa5c4;opacity:.55}
+.secim button:disabled{cursor:default}
+.geri{border-radius:0.875rem;padding:0.875rem 1rem;display:none;gap:0.375rem;border:1px solid var(--cizgi);background:var(--doku)}
+.geri.on{display:grid}
+.geri .ilk{font-weight:800;font-size:1.0625rem}
+.geri .is{font:600 1.0625rem/1.6 "Inter";display:flex;align-items:center;gap:0.375rem;flex-wrap:wrap}
+.alt{display:flex;gap:0.625rem;justify-content:flex-end;flex-wrap:wrap}
+.alt button{border:0;border-radius:0.75rem;padding:0.75rem 1.25rem;font-weight:800;min-height:3rem}
+#ipucuBtn{background:var(--doku);border:1px solid var(--cizgi)}
+#sonraki{background:var(--altin);color:#0d1530}
+.adim{margin:0;font:800 1rem "Plus Jakarta Sans",sans-serif;color:var(--soluk)}
+#a1,#a2{display:grid;gap:0.75rem}
+#a2{border-top:1px dashed var(--cizgi);padding-top:0.875rem}
+.islemYaz{font:800 clamp(1.5rem,3vw,2rem)/1.2 "Inter";display:flex;align-items:center;gap:0.625rem;flex-wrap:wrap}
+.soru-isaret{display:inline-grid;place-items:center;min-width:2.875rem;height:2.875rem;border-radius:0.75rem;background:var(--doku);border:2px dashed var(--cizgi);color:var(--soluk)}
+.modelKutu{display:grid;gap:0.5rem;justify-items:start}
+.modelBtn{border:1px solid var(--cizgi);background:var(--doku);border-radius:0.625rem;padding:0.4375rem 0.875rem;font-weight:700;font-size:0.875rem}
+#model{width:100%;background:var(--doku);border-radius:0.75rem;padding:0.625rem}
+#model svg{width:100%;max-width:38.75rem;height:auto;display:block;margin:0 auto}
+#model svg text{font-family:"Inter",sans-serif;fill:var(--yazi)}
+.cevaplar{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.375rem,1fr));gap:0.625rem}
+.cevaplar button{border:2px solid var(--cizgi);background:var(--kart);border-radius:0.875rem;padding:0.75rem 0.875rem;font:700 1.375rem/1.2 "Inter";min-height:4rem;display:flex;align-items:center;gap:0.75rem}
+.cevaplar button .h{flex:none;width:1.75rem;height:1.75rem;border-radius:0.5rem;background:var(--doku);display:grid;place-items:center;font-size:0.8125rem;color:var(--soluk)}
+.cevaplar button:hover:not(:disabled){border-color:var(--altin)}
+.cevaplar button.dogru{border-color:#16a34a;background:color-mix(in srgb,#16a34a 12%,var(--kart))}
+.cevaplar button.yanlis{border-color:#dc2626;background:color-mix(in srgb,#dc2626 10%,var(--kart))}
+.cevaplar button:disabled{cursor:default}
+.geri.iyi{border-color:color-mix(in srgb,#16a34a 40%,transparent)}
+.geri.kotu{border-color:color-mix(in srgb,#dc2626 40%,transparent)}
+[hidden]{display:none!important}
+/* tek ekran */
+html,body{overflow:hidden}
+.kap{gap:clamp(0.5rem,1.6vh,1.125rem)}
+.oyun{gap:clamp(0.5rem,1.4vh,1rem);padding:clamp(0.75rem,2vh,1.75rem) clamp(0.875rem,2.4vw,1.75rem)}
+.cumle{font-size:clamp(1.0625rem,min(2.4vw,3.4vh),1.625rem);line-height:1.4}
+.secim button{min-height:clamp(3.75rem,10vh,6rem);padding:clamp(0.375rem,1.2vh,0.875rem) 0.625rem}
+#a1.kucuk .secim button{min-height:2.5rem;padding:0.25rem 0.5rem;display:flex;justify-content:center;gap:0.5rem}
+#a1.kucuk .secim button b{font-size:1.25rem}
+#a1.kucuk .secim button span{font-size:0.875rem}
+.geri{padding:clamp(0.5rem,1.2vh,0.875rem) 0.875rem}
+.cevaplar button{min-height:clamp(2.75rem,7vh,4rem);padding:clamp(0.375rem,1vh,0.75rem) 0.875rem}
+#a2{padding-top:clamp(0.5rem,1.4vh,0.875rem)}
+#model svg{max-height:30vh}
+@media(min-width:900px){
+  .oyun.iki{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:start;column-gap:1.375rem}
+  .oyun.iki .ust,.oyun.iki .alt{grid-column:1/-1}
+  .oyun.iki .cumle{grid-column:1;grid-row:2}
+  .oyun.iki #a1{grid-column:1;grid-row:3}
+  .oyun.iki #a2{grid-column:2;grid-row:2/span 2;border-top:0;padding-top:0;border-left:1px dashed var(--cizgi);padding-left:1.25rem}
+  .oyun.iki .secim{grid-template-columns:repeat(2,1fr)}
+}
+
+/* ekran-olcegi */
+@media(min-width:900px){html{font-size:clamp(11px,min(1.333vw,2.286vh),72px)}}
+</style>
+</head>
+<body>
+<header>
+  <div class="bas"><h1>4 İşlem — işlemi seç, problemi çöz</h1><p>Kesir problemlerinde önce işlemi seç, sonra çöz</p></div>
+  <nav class="sekme" aria-label="Bölüm"><button data-s="oyun" aria-pressed="true">Problemler</button><button data-s="ozet" aria-pressed="false">Hatırlatma</button><button data-s="kiyas" aria-pressed="false">Karşılaştır</button></nav>
+</header>
+<main>
+  <div class="kap" id="oyun"></div>
+  <div class="kap" id="ozet" hidden></div>
+  <div class="kap" id="kiyas" hidden></div>
+</main>
+<script>
+{
+const $ = s => document.querySelector(s);
+const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const sec = a => a[Math.floor(Math.random() * a.length)];
+const ebob = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a || 1; };
+const ekok = (a, b) => a / ebob(a, b) * b;
+const kr = (a, b) => b === 1 ? `<b>${a}</b>` : `<span class="kr"><i>${a}</i><i>${b}</i></span>`;
+const tam = (a, b) => { const g = ebob(a, b); a /= g; b /= g; if (b === 1) return `<b>${a}</b>`; const t = Math.floor(a / b), k = a % b;
+  return t ? `<b>${t}</b>${kr(k, b)}` : kr(a, b); };
+const K = (a, b) => kr(a, b);
+const RENK = {top: 'var(--top)', cik: 'var(--cik)', carp: 'var(--carp)', bol: 'var(--bol)'};
+const HEX = {top: '#2563eb', cik: '#dc2626', carp: '#16a34a', bol: '#9333ea'};
+const AD = {top: 'Toplama', cik: 'Çıkarma', carp: 'Çarpma', bol: 'Bölme'}, ISR = {top: '+', cik: '−', carp: '×', bol: '÷'};
+
+/* ---------- küçük şerit görseli: satırlar [{d, parcalar:[[adet, renk]], etiket, butun}] ---------- */
+function serit(satirlar, gen = 300){
+  const X0 = 46, W = gen - X0 - 8, SH = 22, AR = 10, Y0 = 4;
+  const enBut = Math.max(...satirlar.map(s => s.butun || 1)), bw = (W - (enBut - 1) * 6) / enBut;
+  let s = `<svg viewBox="0 0 ${gen} ${Y0 + satirlar.length * (SH + AR)}" aria-hidden="true">`;
+  satirlar.forEach((r, k) => { const y = Y0 + k * (SH + AR), but = r.butun || 1, renk = []; r.parcalar.forEach(([n, c]) => { for (let i = 0; i < n; i++) renk.push(c); });
+    for (let w = 0; w < but; w++){ const x = X0 + w * (bw + 6);
+      for (let i = 0; i < r.d; i++){ const c = renk[w * r.d + i];
+        s += `<rect x="${x + i * bw / r.d}" y="${y}" width="${bw / r.d}" height="${SH}" fill="${c === 'x' ? '#fde2e1' : c || '#fff'}" stroke="#9fb3c8" stroke-width=".8"/>`;
+        if (c === 'x') s += `<line x1="${x + i * bw / r.d + 2}" y1="${y + SH - 2}" x2="${x + (i + 1) * bw / r.d - 2}" y2="${y + 2}" stroke="#dc2626" stroke-width="1.5"/>`; }
+      s += `<rect x="${x}" y="${y}" width="${bw}" height="${SH}" fill="none" stroke="#0d1530" stroke-width="1.5"/>`; }
+    s += `<text x="${X0 - 6}" y="${y + 16}" text-anchor="end" font-size="12" font-weight="800">${r.etiket}</text>`; });
+  return s + '</svg>';
+}
+function alanModel(a, b, c, d, gen = 300){
+  const S = 120, x0 = (gen - S) / 2, y0 = 4;
+  let s = `<svg viewBox="0 0 ${gen} ${S + 26}" aria-hidden="true">`;
+  for (let i = 0; i < b; i++) for (let j = 0; j < d; j++){ const su = i < a, sa = j < c;
+    s += `<rect x="${x0 + i * S / b}" y="${y0 + j * S / d}" width="${S / b}" height="${S / d}" fill="${su && sa ? HEX.carp : su ? '#c7d4ff' : sa ? '#fde68a' : '#fff'}" stroke="#9fb3c8" stroke-width=".8"/>`; }
+  s += `<rect x="${x0}" y="${y0}" width="${S}" height="${S}" fill="none" stroke="#0d1530" stroke-width="1.5"/>`;
+  s += `<text x="${x0 + a * S / b / 2}" y="${y0 + S + 16}" text-anchor="middle" font-size="12" font-weight="800">${a}/${b}</text>`;
+  s += `<text x="${x0 - 6}" y="${y0 + c * S / d / 2 + 4}" text-anchor="end" font-size="12" font-weight="800">${c}/${d}</text>`;
+  return s + '</svg>';
+}
+
+/* =====================  ÖZET  ===================== */
+const KART = [
+  {k: 'top', ne: 'Birleştirme, ekleme, bir araya getirme',
+   cip: ['toplam', 'toplamı', 'birlikte', 'hepsi', 'tamamı', 'eklendi', 'arttı', 'uzadı', '… daha'],
+   ornek: `Ali pastanın ${K(1, 4)} kadarını, Ayşe ${K(2, 4)} kadarını yedi. <mark>İkisi birlikte</mark> ne kadarını yedi?`,
+   is: `${K(1, 4)} + ${K(2, 4)} = ${K(3, 4)}`,
+   gorsel: () => serit([{d: 4, parcalar: [[1, HEX.top]], etiket: '1/4'}, {d: 4, parcalar: [[2, '#93c5fd']], etiket: '2/4'}, {d: 4, parcalar: [[1, HEX.top], [2, '#93c5fd']], etiket: '='}]),
+   kural: 'Paydalar eşitlenir, paylar toplanır. <b>Paydalar toplanmaz.</b>'},
+  {k: 'cik', ne: 'Ayırıp çıkarma, kalanı bulma, karşılaştırma',
+   cip: ['fark', 'farkı', 'kaldı', 'kalan', 'geriye', 'eksik', 'ne kadar fazla / az', 'harcadı, kullandı', 'azaldı'],
+   ornek: `Sürahide ${K(3, 4)} L su vardı, ${K(1, 4)} L içildi. Sürahide ne kadar su <mark>kaldı</mark>?`,
+   is: `${K(3, 4)} − ${K(1, 4)} = ${K(2, 4)} = ${K(1, 2)}`,
+   gorsel: () => serit([{d: 4, parcalar: [[3, HEX.cik]], etiket: '3/4'}, {d: 4, parcalar: [[2, '#fca5a5'], [1, 'x']], etiket: '='}]),
+   kural: 'Paydalar eşitlenir, paylar çıkarılır. Büyük kesirden küçük kesir çıkar.'},
+  {k: 'carp', ne: 'Bir çokluğun ya da kesrin bir kesir kadarını alma, tekrarlı toplama',
+   cip: ['… kadarı', '… kadarını', 'kesrin kesri', 'her biri … olan … tane', '… katı', 'her gün … ise … günde'],
+   ornek: `Bahçenin ${K(1, 2)} kadarı sebzedir. Sebze alanının ${K(2, 3)} <mark>kadarı</mark> domatestir. Domates bahçenin ne kadarıdır?`,
+   is: `${K(1, 2)} × ${K(2, 3)} = ${K(2, 6)} = ${K(1, 3)}`,
+   gorsel: () => alanModel(1, 2, 2, 3),
+   kural: 'Pay ile pay, payda ile payda çarpılır. <b>"Kadarı" çoğu zaman çarpmadır;</b> sonuç küçülebilir.'},
+  {k: 'bol', ne: 'Eş parçalara ayırma, paylaştırma, kaç tane sığdığını bulma',
+   cip: ['eş parçaya ayır', 'eşit paylaştır', 'dağıt', 'her birine ne kadar düşer', 'içinde kaç tane', 'kaç bardak / paket', '… lık paketlere'],
+   ornek: `${K(3, 4)} L meyve suyu ${K(1, 4)} L'lik bardaklara dolduruluyor. <mark>Kaç bardak</mark> dolar?`,
+   is: `${K(3, 4)} ÷ ${K(1, 4)} = ${K(3, 4)} × ${K(4, 1)} = <b>3</b>`,
+   gorsel: () => serit([{d: 4, parcalar: [[1, HEX.bol], [1, '#d8b4fe'], [1, HEX.bol]], etiket: '3/4'}]),
+   kural: 'Birinci kesir aynen yazılır, ikinci kesir <b>ters çevrilip çarpılır</b>.'},
+];
+function ozetCiz(){
+  $('#ozet').innerHTML = `<h2>Dört işlemi ne zaman seçeriz?</h2><p class="alt-bas">Problemdeki anahtar ifadeye bakın; işlemi o ifade söyler.</p>
+    <div class="kartlar">${KART.map(c => `<article class="ikart" style="--r:${RENK[c.k]}">
+      <div class="ust"><span class="isaret">${ISR[c.k]}</span><div><h3>${AD[c.k]}</h3><p class="ne">${c.ne}</p></div></div>
+      <h4>Anahtar ifadeler</h4><div class="cipler">${c.cip.map(x => `<span class="cip">${x}</span>`).join('')}</div>
+      <h4>Örnek</h4><div class="ornek">${c.ornek}<span class="is">${c.is}</span></div>
+      ${c.gorsel()}
+      <p class="kural">${c.kural}</p></article>`).join('')}</div>`;
+  $('#kiyas').innerHTML = `<section class="kiyas" aria-live="polite"><div class="bas2"><h2>Aynı iki kesir, dört farklı soru</h2><button class="yeni" id="yeniKiyas">Başka kesirler</button></div>
+      <p class="uyari">Sayılar aynı; sorunun nasıl sorulduğu işlemi ve sonucu değiştirir.</p><div class="ktablo" id="ktablo"></div></section>`;
+  kiyasCiz(3, 4, 1, 2);
+  $('#yeniKiyas').onclick = () => { for (let i = 0; i < 50; i++){ const b = sec([2, 3, 4, 5, 6, 8]), d = sec([2, 3, 4, 6]), a = ri(1, b - 1), c = ri(1, d - 1);
+    if (a / b > c / d && ekok(b, d) <= 12 && ebob(a, b) === 1 && ebob(c, d) === 1){ kiyasCiz(a, b, c, d); return; } } };
+}
+function kiyasCiz(a, b, c, d){
+  const L = ekok(b, d), A = a * L / b, C = c * L / d, et1 = `${a}/${b}`, et2 = `${c}/${d}`;
+  const kac = (a * d) / (b * c), tamKac = Number.isInteger(kac);
+  const H = [
+    {k: 'top', soru: `${K(a, b)} ile ${K(c, d)} kesirlerinin <mark>toplamı</mark> kaçtır?`, is: `${K(a, b)} + ${K(c, d)} = ${tam(A + C, L)}`,
+     g: serit([{d: L, butun: A + C > L ? 2 : 1, parcalar: [[A, HEX.top], [C, '#93c5fd']], etiket: '='}])},
+    {k: 'cik', soru: `${K(a, b)} ile ${K(c, d)} kesirlerinin <mark>farkı</mark> kaçtır?`, is: `${K(a, b)} − ${K(c, d)} = ${tam(A - C, L)}`,
+     g: serit([{d: L, parcalar: [[A - C, HEX.cik], [C, 'x']], etiket: '='}])},
+    {k: 'carp', soru: `${K(a, b)} kesrinin ${K(c, d)} <mark>kadarı</mark> kaçtır?`, is: `${K(a, b)} × ${K(c, d)} = ${tam(a * c, b * d)}`,
+     g: alanModel(a, b, c, d)},
+    {k: 'bol', soru: `${K(a, b)} <mark>içinde kaç tane</mark> ${K(c, d)} vardır?`, is: `${K(a, b)} ÷ ${K(c, d)} = ${tam(a * d, b * c)}`,
+     g: serit([{d: L, parcalar: Array.from({length: Math.ceil(A / C)}, (_, i) => [Math.min(C, A - i * C), i % 2 ? '#d8b4fe' : HEX.bol]), etiket: et1}, {d: L, parcalar: [[C, HEX.bol]], etiket: et2}])
+       + (tamKac ? '' : `<p class="uyari">${Math.floor(kac) ? Math.floor(kac) + ' tam tane ve' : ''} bir tanenin ${tam(A % C, C)} kadarı ${Math.floor(kac) ? 'daha ' : ''}sığar.</p>`)},
+  ];
+  $('#ktablo').innerHTML = H.map(h => `<div class="khucre" style="--r:${RENK[h.k]}"><span class="cip" style="--r:${RENK[h.k]};justify-self:start">${ISR[h.k]} ${AD[h.k]}</span>
+    <div class="soru">${h.soru}</div><div class="sonuc">${h.is}</div>${h.g}</div>`).join('');
+}
+
+/* =====================  HANGİ İŞLEM?  ===================== */
+/* [[…]] anahtar ifadedir; cevaptan sonra (ya da ipucunda) vurgulanır */
+const KF = () => { for (;;){ const b = sec([2, 3, 4, 5, 6, 8, 10]), a = ri(1, b - 1); if (ebob(a, b) === 1) return [a, b]; } };
+const SABLON = [
+  /* toplama */
+  {k: 'top', u(){ const [a, b] = KF(), [c, d] = KF(); return {m: `Ali bir pastanın ${K(a, b)} kadarını, Ayşe ${K(c, d)} kadarını yedi. [[İkisi birlikte]] pastanın ne kadarını yedi?`, is: [a, b, c, d]}; },
+   neden: '"Birlikte" iki miktarın bir araya getirildiğini söyler.'},
+  {k: 'top', u(){ const [a, b] = KF(), [c, d] = KF(); return {m: `Bir depoya sabah ${K(a, b)} ton, akşam ${K(c, d)} ton su eklendi. Depoya [[toplam]] kaç ton su eklendi?`, is: [a, b, c, d]}; },
+   neden: '"Toplam" iki miktarın birleştirilmesidir.'},
+  {k: 'top', u(){ const [a, b] = KF(), [c, d] = KF(); return {m: `Bir fidanın boyu ${K(a, b)} m idi. Bu yıl ${K(c, d)} m [[uzadı]]. Fidanın şimdiki boyu kaç metredir?`, is: [a, b, c, d]}; },
+   neden: '"Uzadı" var olan miktarın arttığını, yani ekleme yapıldığını gösterir.'},
+  {k: 'top', u(){ const [a, b] = KF(), [c, d] = KF(); return {m: `Bir kumaşın ${K(a, b)} metresi kırmızı, ${K(c, d)} metresi mavidir. Kumaşın [[tamamı]] kaç metredir?`, is: [a, b, c, d]}; },
+   neden: 'Parçalardan "tamamı" istenirken parçalar toplanır.'},
+  /* çıkarma */
+  {k: 'cik', u(){ const [a, b, c, d] = buyukKucuk(); return {m: `Sürahide ${K(a, b)} L su vardı. Bu sudan ${K(c, d)} L içildi. Sürahide ne kadar su [[kaldı]]?`, is: [a, b, c, d]}; },
+   neden: '"Kaldı" bir miktardan bir kısmın alındığını söyler.'},
+  {k: 'cik', u(){ const [a, b, c, d] = buyukKucuk(); return {m: `${K(a, b)} ile ${K(c, d)} kesirleri arasındaki [[fark]] kaçtır?`, is: [a, b, c, d]}; },
+   neden: '"Fark" iki miktarın çıkarılmasıyla bulunur.'},
+  {k: 'cik', u(){ const [a, b, c, d] = buyukKucuk(); return {m: `Birinci ip ${K(a, b)} m, ikinci ip ${K(c, d)} m uzunluğundadır. Birinci ip ikinciden [[ne kadar uzundur]]?`, is: [a, b, c, d]}; },
+   neden: '"Ne kadar uzun / fazla" iki miktarı karşılaştırır; fark bulunur.'},
+  {k: 'cik', u(){ const [a, b, c, d] = buyukKucuk(); return {m: `Elif'in ${K(a, b)} kg unu vardı. Kek için ${K(c, d)} kg un [[kullandı]]. [[Geriye]] ne kadar un kaldı?`, is: [a, b, c, d]}; },
+   neden: '"Kullandı" ve "geriye" bir miktarın azaldığını gösterir.'},
+  /* çarpma */
+  {k: 'carp', u(){ const [a, b] = KF(), [c, d] = KF(); return {m: `Bir bahçenin ${K(a, b)} kadarına sebze ekildi. Sebze ekilen alanın ${K(c, d)} [[kadarı]] domatestir. Domates bahçenin ne kadarıdır?`, is: [a, b, c, d]}; },
+   neden: '"Bir kesrin kesir kadarı" çarpma ile bulunur.'},
+  {k: 'carp', u(){ const [a, b] = KF(), n = b * ri(2, 12); return {m: `Elif ${n} TL harçlığının ${K(a, b)} [[kadarını]] kitaba harcadı. Kitaba kaç TL harcadı?`, is: [n, 1, a, b]}; },
+   neden: '"Bir sayının kesir kadarı" çarpmadır. "Harcadı" geçse de sorulan kalan değil, harcanan kısımdır.'},
+  {k: 'carp', u(){ const [a, b] = KF(), [c, d] = KF(); return {m: `Bir şişede ${K(a, b)} L süt var. Bu sütün ${K(c, d)} [[kadarı]] içildi. Kaç litre süt içildi?`, is: [a, b, c, d]}; },
+   neden: 'Sorulan içilen miktardır: sütün kesir kadarı. "Kaç litre kaldı?" sorulsaydı çıkarma da gerekirdi.'},
+  {k: 'carp', u(){ const [a, b] = KF(), n = ri(3, 9); return {m: `[[Her biri]] ${K(a, b)} kg olan ${n} paket un alındı. Toplam kaç kg un alındı?`, is: [n, 1, a, b]}; },
+   neden: '"Her biri … olan … tane": aynı miktar tekrar tekrar eklenir, bu da çarpmadır. "Toplam" kelimesi yanıltmasın.'},
+  {k: 'carp', u(){ const [a, b] = KF(), n = ri(3, 7); return {m: `Bir koşucu [[her gün]] ${K(a, b)} km koşuyor. ${n} günde kaç km koşar?`, is: [n, 1, a, b]}; },
+   neden: '"Her gün … ise … günde": eşit miktarlar tekrar eder, çarpılır.'},
+  /* bölme */
+  {k: 'bol', u(){ const d = sec([4, 6, 8, 10, 12]), c = 1, k = ri(2, d - 1), g = ebob(k, d); return {m: `${K(k / g, d / g)} L meyve suyu ${K(c, d)} L'lik bardaklara dolduruluyor. [[Kaç bardak]] dolar?`, is: [k / g, d / g, c, d]}; },
+   neden: '"Kaç bardak / kaç tane sığar": bir miktarın içinde diğerinden kaç tane olduğunu buluruz, bu bölmedir.'},
+  {k: 'bol', u(){ const [a, b] = KF(), n = ri(2, 6); return {m: `${K(a, b)} kg fındık ${n} arkadaşa [[eşit olarak paylaştırılıyor]]. Her birine kaç kg düşer?`, is: [a, b, n, 1]}; },
+   neden: '"Eşit paylaştırma" bölmedir.'},
+  {k: 'bol', u(){ const [a, b] = KF(), n = ri(2, 5); return {m: `${K(a, b)} m uzunluğundaki bir şerit ${n} [[eş parçaya ayrılıyor]]. Bir parça kaç metredir?`, is: [a, b, n, 1]}; },
+   neden: '"Eş parçalara ayırma" bölmedir.'},
+  {k: 'bol', u(){ const n = ri(2, 7), m = ri(n + 1, 12); return {m: `${n} pizza ${m} çocuğa eşit olarak [[dağıtılıyor]]. Her çocuğa kaç pizza düşer?`, is: [n, 1, m, 1]}; },
+   neden: '"Dağıtma" ve "her birine ne kadar düşer" bölmedir.'},
+  {k: 'bol', u(){ const d = sec([4, 6, 8, 10, 12]), k = ri(2, 5), c = 1; if (k * c > 2 * d) return null; const g = ebob(k * 2, d); return {m: `${K(k * 2 / g, d / g)} kg pirinç ${K(1, d)} kg'lık [[paketlere]] ayrılıyor. Kaç paket olur?`, is: [k * 2 / g, d / g, c, d]}; },
+   neden: '"… lık paketlere ayırma": kaç paket olduğunu bulmak için bölünür.'},
+];
+function buyukKucuk(){ for (;;){ const [a, b] = KF(), [c, d] = KF(); if (a / b > c / d) return [a, b, c, d]; } }
+
+/* ---------- problem akışı: 1) işlemi seç  2) çöz ---------- */
+const sade = (a, b) => { const g = ebob(a, b); return [a / g, b / g]; };
+const ISLEM = {
+  top: (a, b, c, d) => [a * d + c * b, b * d],
+  cik: (a, b, c, d) => [a * d - c * b, b * d],
+  carp: (a, b, c, d) => [a * c, b * d],
+  bol: (a, b, c, d) => [a * d, b * c],
+};
+const anahtar = ([x, y]) => sade(x, y).join('/');
+/* çözüm adımları */
+function cozum(k, a, b, c, d){
+  const [n, m] = ISLEM[k](a, b, c, d), son = (ebob(n, m) > 1 || n >= m) && m !== 1 ? ` = ${tam(n, m)}` : '';
+  if (k === 'top' || k === 'cik'){
+    if (b === d) return `Paydalar eşit, paylar ${k === 'top' ? 'toplanır' : 'çıkarılır'}: ${K(a, b)} ${ISR[k]} ${K(c, d)} = ${K(k === 'top' ? a + c : a - c, b)}${(ebob(k === 'top' ? a + c : a - c, b) > 1 || (k === 'top' ? a + c : a - c) >= b) ? ' = ' + tam(k === 'top' ? a + c : a - c, b) : ''}`;
+    const L = ekok(b, d), A = a * L / b, C = c * L / d, R2 = k === 'top' ? A + C : A - C;
+    return `Paydalar eşitlenir (ortak payda ${L}): ${K(A, L)} ${ISR[k]} ${K(C, L)} = ${K(R2, L)}${(ebob(R2, L) > 1 || R2 >= L) ? ' = ' + tam(R2, L) : ''}`;
+  }
+  if (k === 'carp') return `Pay ile pay, payda ile payda çarpılır: ${K(a, b)} × ${K(c, d)} = ${K(a * c, b * d)}${son}`;
+  return `Birinci kesir aynen yazılır, ikinci ters çevrilip çarpılır: ${K(a, b)} × ${K(d, c)} = ${K(a * d, b * c)}${son}`;
+}
+/* yardımcı model (isteğe bağlı gösterilir) */
+function model(k, a, b, c, d){
+  const G = 520;
+  if (k === 'top' || k === 'cik'){ const L = ekok(b, d); if (L > 30 || b === 1 || d === 1) return '';
+    const A = a * L / b, C = c * L / d;
+    return serit([{d: b, parcalar: [[a, HEX[k]]], etiket: `${a}/${b}`}, {d, parcalar: [[c, k === 'top' ? '#93c5fd' : '#fca5a5']], etiket: `${c}/${d}`},
+      k === 'top' ? {d: L, butun: A + C > L ? 2 : 1, parcalar: [[A, HEX.top], [C, '#93c5fd']], etiket: '?'} : {d: L, parcalar: [[A - C, HEX.cik], [C, 'x']], etiket: '?'}], G); }
+  if (k === 'carp'){
+    if (b === 1 && a <= 8 && c * a <= 3 * d) return serit(Array.from({length: a}, () => ({d, parcalar: [[c, HEX.carp]], etiket: `${c}/${d}`})), G);
+    if (b > 1 && d > 1) return alanModel(a, b, c, d, G);
+    return ''; }
+  if (d === 1 && b > 1 && b * c <= 30){ const p = []; for (let i = 0; i < a * c; i++) p.push([1, i < a ? HEX.bol : '#d8b4fe']);
+    return serit([{d: b, parcalar: [[a, HEX.bol]], etiket: `${a}/${b}`}, {d: b * c, parcalar: p, etiket: `÷ ${c}`}], G); }
+  if (b > 1 && d > 1){ const L = ekok(b, d), A = a * L / b, C = c * L / d; if (L > 30 || A / C > 12) return '';
+    return serit([{d: L, parcalar: Array.from({length: Math.ceil(A / C)}, (_, i) => [Math.min(C, A - i * C), i % 2 ? '#d8b4fe' : HEX.bol]), etiket: `${a}/${b}`}, {d: L, parcalar: [[C, HEX.bol]], etiket: `${c}/${d}`}], G); }
+  return '';
+}
+/* şıklar: doğru sonuç + aynı sayılarla diğer işlemlerin sonuçları (+ gerekirse sık hatalar) */
+function siklar(k, a, b, c, d){
+  const dogruA = anahtar(ISLEM[k](a, b, c, d)), l = [{v: ISLEM[k](a, b, c, d), d: true}], gor = new Set([dogruA]);
+  const ekle = v => { if (l.length >= 4 || v[0] <= 0 || v[1] <= 0) return; const s = anahtar(v); if (gor.has(s)) return; gor.add(s); l.push({v, d: false}); };
+  ['top', 'cik', 'carp', 'bol'].filter(x => x !== k).forEach(x => ekle(ISLEM[x](a, b, c, d)));
+  ekle([a + c, b + d]); ekle([Math.abs(a - c), Math.abs(b - d) || b]); ekle([a * c, b + d]);
+  const [n, m] = ISLEM[k](a, b, c, d); ekle([n + m, m]); ekle([n * 2, m]);
+  return l.sort(() => Math.random() - .5);
+}
+
+let soru = null, adim = 1, puan = {is: 0, sonuc: 0, toplam: 0}, son = -1;
+function oyunKur(){
+  $('#oyun').innerHTML = `<section class="oyun" aria-live="polite">
+    <div class="ust"><span id="adimYazi"></span><span class="skor" id="skor"></span></div>
+    <p class="cumle" id="cumle"></p>
+    <div id="a1"><h3 class="adim">1. adım · Bu problem hangi işlemle çözülür?</h3>
+      <div class="secim" id="secim">${['top', 'cik', 'carp', 'bol'].map(k => `<button data-k="${k}" style="--r:${RENK[k]}"><b>${ISR[k]}</b><span>${AD[k]}</span></button>`).join('')}</div>
+      <div class="geri" id="geri1"></div></div>
+    <div id="a2" hidden><h3 class="adim">2. adım · İşlemi yap ve sonucu seç</h3>
+      <div class="islemYaz" id="islemYaz"></div>
+      <div class="modelKutu"><button id="modelBtn" class="modelBtn">Modeli göster</button><div id="model" hidden></div></div>
+      <div class="cevaplar" id="cevaplar"></div>
+      <div class="geri" id="geri2"></div></div>
+    <div class="alt"><button id="ipucuBtn">İpucu: anahtar ifadeyi göster</button><button id="sonraki" hidden>Sonraki problem →</button></div></section>`;
+  $('#secim').onclick = e => { const b = e.target.closest('[data-k]'); if (b && adim === 1) islemSec(b.dataset.k); };
+  $('#cevaplar').onclick = e => { const b = e.target.closest('[data-i]'); if (b && adim === 2) sonucSec(+b.dataset.i); };
+  $('#ipucuBtn').onclick = () => $('#cumle').classList.add('ipucu');
+  $('#modelBtn').onclick = () => { const m = $('#model'); m.hidden = !m.hidden; $('#modelBtn').textContent = m.hidden ? 'Modeli göster' : 'Modeli gizle'; };
+  $('#sonraki').onclick = yeni;
+  yeni();
+}
+const skorYaz = () => { $('#skor').textContent = `İşlem ${puan.is}/${puan.toplam} · Sonuç ${puan.sonuc}/${puan.toplam}`; };
+function yeni(){
+  let i, s = null;
+  do { i = ri(0, SABLON.length - 1); } while (i === son || (soru && SABLON[i].k === soru.t.k && Math.random() < .5));
+  for (let d = 0; d < 20 && !s; d++) s = SABLON[i].u();
+  son = i; soru = {t: SABLON[i], s, sec: null}; adim = 1;
+  $('#cumle').className = 'cumle'; $('#cumle').innerHTML = s.m.replace(/\[\[(.+?)\]\]/g, '<mark>$1</mark>');
+  $('#adimYazi').textContent = 'Problemi okuyun, önce işlemi seçin, sonra çözün.';
+  document.querySelectorAll('#secim button').forEach(b => { b.disabled = false; b.className = ''; });
+  $('#geri1').className = 'geri'; $('#geri1').innerHTML = '';
+  $('#a2').hidden = true; $('#geri2').className = 'geri'; $('#geri2').innerHTML = '';
+  $('#ipucuBtn').hidden = false; $('#sonraki').hidden = true; $('#a1').classList.remove('kucuk'); $('.oyun').classList.remove('iki');
+  skorYaz();
+}
+function islemSec(k){
+  adim = 2; puan.toplam++; const t = soru.t, ok = k === t.k; if (ok) puan.is++; skorYaz();
+  document.querySelectorAll('#secim button').forEach(b => { b.disabled = true; b.className = b.dataset.k === t.k ? 'dogru' : b.dataset.k === k ? 'yanlis' : ''; });
+  $('#cumle').className = 'cumle acik'; $('#cumle').style.setProperty('--r', RENK[t.k]);
+  $('#geri1').className = 'geri on';
+  $('#geri1').innerHTML = `<span class="ilk" style="color:${RENK[t.k]}">${ok ? 'Doğru işlem! ' : `Bu problem ${AD[k].toLocaleLowerCase('tr')} değil, `}${AD[t.k].toLocaleLowerCase('tr')} ${ok ? 'problemi.' : 'ile çözülür.'}</span><span>${t.neden}</span>`;
+  $('#ipucuBtn').hidden = true; $('#a1').classList.add('kucuk'); $('.oyun').classList.add('iki');
+  const [a, b, c, d] = soru.s.is;
+  soru.siklar = siklar(t.k, a, b, c, d);
+  $('#islemYaz').innerHTML = `${K(a, b)} <span style="color:${RENK[t.k]}">${ISR[t.k]}</span> ${K(c, d)} = <span class="soru-isaret">?</span>`;
+  const mdl = model(t.k, a, b, c, d);
+  $('#model').innerHTML = mdl; $('#model').hidden = true; $('#modelBtn').hidden = !mdl; $('#modelBtn').textContent = 'Modeli göster';
+  $('#cevaplar').innerHTML = soru.siklar.map((o, i) => `<button data-i="${i}"><span class="h">${'ABCD'[i]}</span>${tam(o.v[0], o.v[1])}</button>`).join('');
+  $('#a2').hidden = false;
+}
+function sonucSec(i){
+  adim = 3; const o = soru.siklar[i], t = soru.t, [a, b, c, d] = soru.s.is;
+  if (o.d) puan.sonuc++; skorYaz();
+  document.querySelectorAll('#cevaplar button').forEach((bt, j) => { bt.disabled = true; bt.className = soru.siklar[j].d ? 'dogru' : j === i ? 'yanlis' : ''; });
+  let tuzak = '';
+  if (!o.d){ const x = ['top', 'cik', 'carp', 'bol'].find(k => k !== t.k && anahtar(ISLEM[k](a, b, c, d)) === anahtar(o.v));
+    if (x) tuzak = `<span>Seçtiğin sonuç ${AD[x].toLocaleLowerCase('tr')} işleminin sonucu. Bu problemde ${AD[t.k].toLocaleLowerCase('tr')} gerekiyor.</span>`; }
+  $('#geri2').className = 'geri on ' + (o.d ? 'iyi' : 'kotu');
+  $('#geri2').innerHTML = `<span class="ilk">${o.d ? 'Doğru sonuç!' : 'Sonuç doğru değil.'}</span>${tuzak}<span class="is">${cozum(t.k, a, b, c, d)}</span>`;
+  $('#sonraki').hidden = false; $('#sonraki').focus();
+}
+
+document.querySelector('.sekme').onclick = e => { const b = e.target.closest('[data-s]'); if (!b) return;
+  document.querySelectorAll('.sekme button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  ['oyun', 'ozet', 'kiyas'].forEach(s => { $('#' + s).hidden = b.dataset.s !== s; }); };
+document.addEventListener('keydown', e => { if ($('#oyun').hidden) return;
+  const n = '1234'.indexOf(e.key), abcd = 'abcd'.indexOf(e.key.toLowerCase());
+  if (adim === 1 && n >= 0) islemSec(['top', 'cik', 'carp', 'bol'][n]);
+  else if (adim === 2 && (n >= 0 || abcd >= 0)){ const j = n >= 0 ? n : abcd; if (soru.siklar[j]) sonucSec(j); }
+  else if (adim === 3 && e.key === 'Enter'){ e.preventDefault(); yeni(); } });
+ozetCiz(); oyunKur();
+}
+</script>
+<script src="sigdir.js?v=3"></script>
+<script>{ const m = document.querySelector('main');
+  Sigdir(() => [...document.querySelectorAll('main .kap')].find(k => !k.hidden),
+    () => { const cs = getComputedStyle(m); return m.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom); }, () => m); }</script>
+</body>
+</html>

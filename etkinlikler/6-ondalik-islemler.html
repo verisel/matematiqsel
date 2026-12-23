@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ondalık gösterimlerle toplama, çıkarma, çarpma</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&family=Inter:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="motor.css?v=3">
+</head>
+<body>
+<script src="motor.js?v=2"></script>
+<script>
+{
+/* Sayılar tam sayı + basamak sayısı olarak tutulur: {n: 275, k: 2} = 2,75 (kayan nokta hatası olmaz) */
+const S = (n, k) => ({n, k});
+const yaz = (n, k) => { const neg = n < 0; n = Math.abs(n);
+  let t = String(n).padStart(k + 1, '0'); if (k) t = t.slice(0, -k) + ',' + t.slice(-k);
+  if (k) t = t.replace(/0+$/, '').replace(/,$/, ''); return (neg ? '−' : '') + t; };
+const y = s => yaz(s.n, s.k);
+const olcek = (s, K) => s.n * 10 ** (K - s.k);               // K basamağa genişlet
+const rasgele = (R, enb, k) => S(R.ri(1, enb * 10 ** k - 1), k); // 0 < sayı < enb
+const temiz = s => { while (s.k && s.n % 10 === 0){ s = S(s.n / 10, s.k - 1); } return s; };
+
+/* alt alta yazılış — yalnızca işlem yazılır; çizginin altı öğrencinin yazması için boş bırakılır.
+   sag=false: virgüller aynı sütunda (toplama/çıkarma), sag=true: sağa hizalı (çarpma) */
+function kolon(sayilar, isaret, sag = false, bos = 2){
+  const metin = sayilar.map(y), tamU = Math.max(...metin.map(t => t.split(',')[0].length)), onU = Math.max(...metin.map(t => (t.split(',')[1] || '').length));
+  const enUzun = Math.max(...metin.map(t => t.length)), cols = (sag ? enUzun : tamU + (onU ? onU + 1 : 0)) + 1;
+  const W = 38, gen = Math.max(cols * W + 40, 260), x0 = gen - 20 - cols * W, ly = 50 + (sayilar.length - 1) * 50 + 16, yuk = ly + bos * 50 + 10;
+  let g = `<svg viewBox="0 0 ${gen} ${yuk}" role="img" aria-label="Alt alta yazılış" style="max-height:44vh">`;
+  metin.forEach((t, r) => {
+    const bas = sag ? cols - t.length : 1 + tamU - t.split(',')[0].length;
+    [...t].forEach((c, i) => g += `<text x="${x0 + (bas + i) * W + W / 2}" y="${50 + r * 50}" text-anchor="middle" font-size="32" font-weight="800">${c}</text>`);
+  });
+  g += `<text x="${x0 + W / 2}" y="${50 + (sayilar.length - 1) * 50}" text-anchor="middle" font-size="32" font-weight="800" style="fill:#13998c">${isaret}</text>`;
+  g += `<line x1="${x0 - 4}" x2="${gen - 16}" y1="${ly}" y2="${ly}" stroke-width="3" style="stroke:var(--yazi)"/>`;
+  return g + '</svg>';
+}
+const carpGorsel = (a, b) => kolon([a, b], '×', true, 4);
+/* problemlerde işlem de öğrenciye bırakılır: boş yazı alanı */
+const BOS = '<svg viewBox="0 0 600 240" role="img" aria-label="Boş çözüm alanı" style="max-height:44vh"></svg>';
+
+/* seçenekler — öğrenci hatalarından üretilir */
+function toplaCik(R, a, b, eksi){
+  const K = Math.max(a.k, b.k), A = olcek(a, K), B = olcek(b, K), D = eksi ? A - B : A + B, dogru = temiz(S(D, K));
+  const aday = [
+    temiz(S(eksi ? Math.abs(a.n - b.n) : a.n + b.n, K)),            // virgülleri hizalamadan sağdan yazma hatası
+    temiz(S(D + R.sec([-1, 1]) * 10 ** Math.max(K - 1, 0), K)),      // elde / onluk bozma hatası
+    temiz(S(D + R.sec([-1, 1]) * (K >= 2 ? 10 ** (K - 2) : 10 ** K), K)),
+    temiz(S(D + 10 ** K, K)), temiz(S(D - 10 ** K, K)), temiz(S(D * 10, K)), temiz(S(D, K + 1))
+  ].map(y).filter(o => o !== y(dogru) && !o.startsWith('−') && o !== '0');
+  return {dogru, secenek: [y(dogru), ...[...new Set(aday)].slice(0, 3)],
+    aciklama: ''};
+}
+function carp(R, a, b){
+  const P = a.n * b.n, k = a.k + b.k, dogru = temiz(S(P, k));
+  const aday = [k - 1, k + 1, Math.max(a.k, b.k), k + 2].filter(x => x >= 0).map(x => y(temiz(S(P, x)))).filter(o => o !== y(dogru));
+  return {dogru, secenek: [y(dogru), ...[...new Set(aday)].slice(0, 3)],
+    aciklama: ''};
+}
+
+Motor({
+  baslik: 'Ondalık gösterimlerle toplama, çıkarma, çarpma',
+  alt: '6. sınıf · Sayılar ve Nicelikler (2) · Tekrar',
+  turler: [
+    {ad: 'Toplama', uret(R){
+      const ka = R.ri(1, 2), kb = ka === 1 ? 2 : R.ri(1, 3), a = rasgele(R, 30, ka), b = rasgele(R, 20, kb);
+      if (a.n % 10 === 0 || b.n % 10 === 0) return null;
+      const c = toplaCik(R, a, b, false);
+      return {soru: `${y(a)} + ${y(b)} işleminin sonucu kaçtır?`, gorsel: BOS, ...c};
+    }},
+    {ad: 'Çıkarma', uret(R){
+      const ka = R.ri(1, 2), kb = ka === 1 ? 2 : R.ri(1, 2); let a = rasgele(R, 40, ka), b = rasgele(R, 15, kb);
+      if (a.n % 10 === 0 || b.n % 10 === 0) return null;
+      if (olcek(a, 3) <= olcek(b, 3)) [a, b] = [b, a];
+      if (olcek(a, 3) === olcek(b, 3)) return null;
+      const c = toplaCik(R, a, b, true);
+      return {soru: `${y(a)} − ${y(b)} işleminin sonucu kaçtır?`, gorsel: BOS, ...c};
+    }},
+    {ad: 'Çarpma', uret(R){
+      const ka = R.ri(1, 2), a = S(R.ri(11, ka === 1 ? 99 : 999), ka), b = R.sec([S(R.ri(2, 9), 0), S(R.ri(2, 9), 1), S(R.ri(11, 49), 1)]);
+      if (a.n % 10 === 0 || (b.k && b.n % 10 === 0)) return null;
+      const c = carp(R, a, b);
+      return {soru: `${y(a)} × ${y(b)} işleminin sonucu kaçtır?`, gorsel: BOS, ...c};
+    }},
+    {ad: 'Günlük hayat', uret(R){
+      const t = R.ri(0, 4);
+      if (t === 0){ const a = S(R.ri(501, 2499), 2), b = S(R.ri(11, 99), 1); if (a.n % 10 === 0) return null; const c = toplaCik(R, a, b, false);
+        return {soru: `Ece kırtasiyeden ${y(a)} TL'ye bir defter ve ${y(b)} TL'ye bir kalem aldı. Ece toplam kaç TL ödedi?`, gorsel: BOS, ...c}; }
+      if (t === 1){ const a = S(R.ri(21, 59), 1), b = S(R.ri(15, 95), 2); if (b.n % 10 === 0 || olcek(a, 2) <= b.n) return null; const c = toplaCik(R, a, b, true);
+        return {soru: `${y(a)} m uzunluğundaki kurdelenin ${y(b)} m'si kesildi. Geriye kaç metre kurdele kaldı?`, gorsel: BOS, ...c}; }
+      if (t === 2){ const a = S(R.ri(15, 95), 1), b = S(R.ri(12, 48), 1); if (a.n % 10 === 0 || b.n % 10 === 0) return null; const c = carp(R, a, b);
+        return {soru: `Kilogramı ${y(a)} TL olan elmadan ${y(b)} kg alan Can kaç TL öder?`, gorsel: BOS, ...c}; }
+      if (t === 3){ const a = S(R.ri(3001, 9999), 2), b = S(R.ri(501, 2999), 2); if (a.n % 10 === 0 || b.n % 10 === 0 || a.n <= b.n) return null; const c = toplaCik(R, a, b, true);
+        return {soru: `Zeynep'in ${y(a)} TL'si vardı. ${y(b)} TL'lik bir kitap aldı. Zeynep'in kaç TL'si kaldı?`, gorsel: BOS, ...c}; }
+      const a = S(R.ri(105, 395), 2), b = S(R.ri(3, 9), 0); if (a.n % 10 === 0) return null; const c = carp(R, a, b);
+      return {soru: `Bir şişe ${y(a)} L su alıyor. ${b.n} şişede toplam kaç litre su vardır?`, gorsel: BOS, ...c};
+    }},
+  ]
+});
+}
+</script>
+</body>
+</html>

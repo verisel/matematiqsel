@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ondalık gösterimlerde basamak değeri</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&family=Inter:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="motor.css?v=3">
+</head>
+<body>
+<script src="motor.js?v=2"></script>
+<script>
+{
+/* yüzlük kare modeli: W tam kare, ardından t sütun ve h kare boyalı bir yüzlük */
+function yuzluk(W, t, h){
+  const n = W + ((t || h) ? 1 : 0), u = 11, G = 10 * u, ara = 18, w = n * G + (n - 1) * ara + 8;
+  let s = `<svg viewBox="-4 -4 ${w} ${G + 8}" role="img" aria-label="Yüzlük modeller">`;
+  for (let k = 0; k < n; k++){
+    const x0 = k * (G + ara), tam = k < W;
+    for (let c = 0; c < 10; c++) for (let r = 0; r < 10; r++){
+      const dolu = tam || c < t || (c === t && r < h);
+      s += `<rect x="${x0 + c * u}" y="${r * u}" width="${u}" height="${u}" fill="${dolu ? '#13998c' : '#ffffff'}" stroke="#9fb3c8" stroke-width=".8"/>`;
+    }
+    s += `<rect x="${x0}" y="0" width="${G}" height="${G}" fill="none" stroke="#0d1530" stroke-width="1.6"/>`;
+  }
+  return s + '</svg>';
+}
+/* basamak tablosu */
+function tablo(rak, vurgu){
+  const ad = ['Birler', 'Onda birler', 'Yüzde birler', 'Binde birler'], w = 120;
+  let s = `<svg viewBox="0 0 ${4 * w + 30} 120" role="img" aria-label="Basamak tablosu">`;
+  ad.forEach((a, i) => {
+    const x = i * w + (i ? 30 : 0), v = i === vurgu;
+    s += `<rect x="${x}" y="2" width="${w - 6}" height="40" rx="8" fill="${v ? '#f5b942' : '#dfe7f2'}"/><text x="${x + (w - 6) / 2}" y="27" text-anchor="middle" font-size="14" font-weight="700" fill="#0d1530">${a}</text>`;
+    s += `<rect x="${x}" y="48" width="${w - 6}" height="66" rx="10" fill="${v ? '#fff4d6' : '#fff'}" stroke="${v ? '#f5b942' : '#c9d3e1'}" stroke-width="2"/><text x="${x + (w - 6) / 2}" y="95" text-anchor="middle" font-size="38" font-weight="800" fill="#0d1530">${rak[i]}</text>`;
+    if (i === 0) s += `<text x="${w + 6}" y="98" font-size="40" font-weight="800" fill="#0d1530">,</text>`;
+  });
+  return s + '</svg>';
+}
+/* sayı doğrusu: a,b ile a,(b+1) arası 10 eş parça; tikla=true ise çentikler seçilebilir */
+function dogru(a, b, isaret, tikla, hedef){
+  const L = 60, Rr = 700, y = 70, X = k => L + k * (Rr - L) / 10;
+  let s = `<svg viewBox="0 0 760 130" role="img" aria-label="Sayı doğrusu"><line x1="20" x2="740" y1="${y}" y2="${y}" stroke="#0d1530" stroke-width="3"/>
+    <path d="M740 ${y} l-12 -7 v14z M20 ${y} l12 -7 v14z" fill="#0d1530"/>`;
+  for (let k = 0; k <= 10; k++){
+    const uc = k === 0 || k === 10;
+    s += `<line x1="${X(k)}" x2="${X(k)}" y1="${y - (uc ? 16 : 10)}" y2="${y + (uc ? 16 : 10)}" stroke="#0d1530" stroke-width="${uc ? 3 : 2}"/>`;
+    if (tikla && !uc) s += `<g data-sec="${k}"${k === hedef ? ' data-c="1"' : ''}><circle class="hd" cx="${X(k)}" cy="${y}" r="15"/><rect x="${X(k) - 20}" y="${y - 30}" width="40" height="60" fill="transparent"/></g>`;
+  }
+  s += `<text x="${X(0)}" y="${y + 44}" text-anchor="middle" font-size="20" font-weight="700">${a},${b}</text><text x="${X(10)}" y="${y + 44}" text-anchor="middle" font-size="20" font-weight="700">${b === 9 ? (a + 1) + ',0' : a + ',' + (b + 1)}</text>`;
+  if (isaret != null) s += `<circle cx="${X(isaret)}" cy="${y}" r="9" fill="#e5332a"/><text x="${X(isaret)}" y="${y - 24}" text-anchor="middle" font-size="22" font-weight="800" fill="#e5332a">?</text>`;
+  return s + '</svg>';
+}
+const farkli = n => { const r = []; while (r.length < n){ const d = R.ri(1, 9); if (!r.includes(d)) r.push(d); } return r; };
+
+Motor({
+  baslik: 'Ondalık gösterimlerde basamak değeri',
+  alt: '6. sınıf · Sayılar ve Nicelikler (2)',
+  turler: [
+    {ad: 'Modeldeki sayı', uret(R){
+      const W = R.ri(0, 3), t = R.ri(0, 9), h = R.ri(1, 9); if (t === h) return null;
+      return {soru: 'Her büyük kare 1 bütündür. Boyalı kısımlar hangi ondalık gösterimi modelliyor?', gorsel: yuzluk(W, t, h),
+        secenek: [`${W},${t}${h}`, `${W},${h}${t}`, `${W}${t},${h}`, `${W},0${t}${h}`],
+        aciklama: `${W} tam bütün, ${t} onda bir (sütun) ve ${h} yüzde bir (küçük kare) boyalı: ${W},${t}${h}.`};
+    }},
+    {ad: 'Basamak değeri', uret(R){
+      const [a, d1, d2, d3] = farkli(4), p = R.ri(1, 3), d = [a, d1, d2, d3][p];
+      const deger = k => k === 0 ? String(d) : '0,' + '0'.repeat(k - 1) + d;
+      return {soru: `${a},${d1}${d2}${d3} sayısında <b>${d}</b> rakamının basamak değeri kaçtır?`, gorsel: tablo([a, d1, d2, d3], p),
+        secenek: [deger(p), ...[0, 1, 2, 3].filter(k => k !== p).map(deger)].slice(0, 4),
+        aciklama: `${d} rakamı ${['birler', 'onda birler', 'yüzde birler', 'binde birler'][p]} basamağında; basamak değeri ${deger(p)}.`};
+    }},
+    {ad: 'Sayı doğrusunda işaretle', uret(R){
+      const a = R.ri(0, 9), b = R.ri(0, 8), k = R.ri(1, 9);
+      return {soru: `${a},${b}${k} sayısını sayı doğrusunda işaretleyin.`, gorsel: dogru(a, b, null, true, k), tikla: true,
+        aciklama: `${a},${b} ile ${a},${b + 1} arası 10 eş parçaya bölünmüştür; her parça 0,01'dir. ${a},${b}${k} soldan ${k}. çentiktir.`};
+    }},
+    {ad: 'Noktayı oku', uret(R){
+      const a = R.ri(0, 9), b = R.ri(0, 8), k = R.ri(1, 9);
+      return {soru: 'Sayı doğrusunda kırmızı noktanın gösterdiği sayı kaçtır?', gorsel: dogru(a, b, k),
+        secenek: [`${a},${b}${k}`, `${a},${k}`, `${a},${b + 1}${k}`, `${a},0${k}`],
+        aciklama: `Aradaki her çentik 0,01 artar: ${a},${b} + ${k} × 0,01 = ${a},${b}${k}.`};
+    }},
+    {ad: 'Çözümleme', uret(R){
+      const W = R.ri(1, 30), [x, y] = farkli(2);
+      return {soru: `${W},${x}${y} sayısının çözümlenmiş hâli hangisidir?`,
+        secenek: [`${W} + 0,${x} + 0,0${y}`, `${W} + 0,${y} + 0,0${x}`, `${W} + ${x} + 0,${y}`, `${W} + 0,${x} + 0,${y}`],
+        aciklama: `${x} onda birler (0,${x}), ${y} yüzde birler (0,0${y}) basamağındadır.`};
+    }},
+  ]
+});
+}
+</script>
+</body>
+</html>

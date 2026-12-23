@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Matematiqsel</title>
+<meta name="description" content="Matematiqsel: 5, 6, 7 ve 8. sınıf matematik için tek ekranlık ders sayfası. MEB temalarının her alt başlığında ders kitabının ilgili sayfaları ve etkinlikler bulunur. Kitap ve PDF sayfaları üzerine kalem ve fosforlu kalemle yazılabilir, çizimler ve kalınan yer saklanır. Grup yarışması penceresinde lego figürlü öğrenciler gruplara ayrılır, puanlar birikir; kitap sola ya da sağa kaydırılır, Notlar ile sürüklenerek seçilen alanda boş yazı sayfası açılır. Dinamik geometri masasında nokta, doğru, çember, inşa, ölçü, dönüşüm, kesir ve cisim araçları vardır.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/site.css?v=55">
+<link rel="stylesheet" href="css/grup.css?v=9">
+<link rel="stylesheet" href="css/geo.css?v=2">
+</head>
+<body>
+<header>
+  <svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#f5b942"/><path d="M27 12H13l8 8-8 8h14" fill="none" stroke="#0d1530" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <div><h1 id="baslik">Matematiq<span>sel</span></h1><p id="altbaslik">Türkiye Yüzyılı Maarif Modeli · 5–8. sınıf</p></div>
+  <nav class="ustb" aria-label="Araçlar"><button id="sayiAc" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9V4L3.5 5M3.5 9h3M14 5a2 2 0 013.5 1.2C17.5 7.5 14 9 14 9h4M4 15h4l-2 2.2a1.6 1.6 0 11-2 2M16 14v7M12.5 17.5h7"/></svg>Sayı araçları</button><button id="geoAc" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16L11 5z"/><circle cx="12" cy="14" r="4"/></svg>Dinamik geometri</button></nav>
+</header>
+
+<main id="stage" aria-label="Kademeler">
+  <div id="pan"></div>
+</main>
+
+<div id="player" role="dialog" aria-modal="true" aria-label="Görüntüleyici">
+  <div class="bar">
+    <b id="pTitle"></b>
+    <time id="pSaat" aria-label="Şu anki saat" style="flex:none;margin-right:0.625rem;font:800 1.375rem/1 'Plus Jakarta Sans',Inter,sans-serif;color:#fff;font-variant-numeric:tabular-nums;letter-spacing:.5px"></time>
+  <div class="ustarac" id="pArac" role="toolbar" aria-label="Kontroller" hidden>
+      <div class="pg gezinti"><button id="pOnce" aria-label="Önceki sayfa" title="Önceki sayfa (←)"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span class="sayac" id="pSayfa" aria-live="polite"></span><button id="pSonra" aria-label="Sonraki sayfa" title="Sonraki sayfa (→)"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+      <form class="git" id="gitForm"><label for="gitIn" class="gizle">Sayfaya git</label><input id="gitIn" type="number" inputmode="numeric" min="1" aria-label="Sayfa numarası"><button type="submit">Git</button></form>
+      <span class="ay" aria-hidden="true"></span>
+      <div class="pg" role="group" aria-label="Araç">
+        <button data-arac="kaydir" aria-pressed="false" title="Kitabı kaydır (K): sürükleyin; yeniden dokununca ortalanır" aria-label="Kitabı kaydır"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/><path d="M9.5 5.5L12 3l2.5 2.5M9.5 18.5L12 21l2.5-2.5M5.5 9.5L3 12l2.5 2.5M18.5 9.5L21 12l-2.5 2.5"/></svg></button>
+        <button data-arac="kalem" aria-pressed="true" title="Kalem (P)" aria-label="Kalem"><svg viewBox="0 0 24 24"><path d="M4 20l1.2-4.2L15.6 5.4a2 2 0 012.8 0l.2.2a2 2 0 010 2.8L8.2 18.8z"/><path d="M13.5 7.5l3 3"/></svg></button>
+        <button data-arac="fosforlu" aria-pressed="false" title="Fosforlu kalem (H)" aria-label="Fosforlu kalem"><svg viewBox="0 0 24 24"><path d="M9.5 14.5l-3 3V20h3l3-3"/><path d="M9.5 14.5l7.8-7.8a1.6 1.6 0 012.2 0l.8.8a1.6 1.6 0 010 2.2l-7.8 7.8z"/><path d="M3.5 21h7" class="vurgu"/></svg></button>
+        <button data-arac="silgi" aria-pressed="false" title="Silgi (E)" aria-label="Silgi"><svg viewBox="0 0 24 24"><path d="M8.5 20L4 15.5a1.8 1.8 0 010-2.5L13 4a1.8 1.8 0 012.5 0L20 8.5a1.8 1.8 0 010 2.5L11 20z"/><path d="M9 20h11"/><path d="M8.5 8.5l7 7"/></svg></button>
+  
+      </div>
+      <span class="ay" aria-hidden="true"></span>
+      <div class="pg" role="group" aria-label="Kalınlık">
+        <button class="kl" data-kalin="0" aria-pressed="false" title="İnce" aria-label="İnce"><i style="--d:0.25rem"></i></button>
+        <button class="kl" data-kalin="1" aria-pressed="true" title="Orta" aria-label="Orta"><i style="--d:0.5rem"></i></button>
+        <button class="kl" data-kalin="2" aria-pressed="false" title="Kalın" aria-label="Kalın"><i style="--d:0.8125rem"></i></button>
+      </div>
+      <span class="ay" aria-hidden="true"></span>
+      <div class="pg renkler" role="group" aria-label="Renk">
+        <button class="rk" data-renk="#111827" style="--r:#111827" aria-label="Siyah" title="Siyah" aria-pressed="false"></button>
+        <button class="rk" data-renk="#e5332a" style="--r:#e5332a" aria-label="Kırmızı" title="Kırmızı" aria-pressed="true"></button>
+        <button class="rk" data-renk="#1d4ed8" style="--r:#1d4ed8" aria-label="Mavi" title="Mavi" aria-pressed="false"></button>
+        <button class="rk" data-renk="#16a34a" style="--r:#16a34a" aria-label="Yeşil" title="Yeşil" aria-pressed="false"></button>
+      </div>
+      <span class="ay" aria-hidden="true"></span>
+      <div class="pg">
+        <button id="zGeri" title="Geri al (Ctrl+Z)" aria-label="Geri al"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 010 11H11"/></svg></button>
+        <button id="zIleri" title="İleri al (Ctrl+Y)" aria-label="İleri al"><svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 000 11H13"/></svg></button>
+        <button id="zTemiz" title="Bu sayfadaki çizimleri sil" aria-label="Sayfayı temizle"><svg viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V4.5h6V7"/><path d="M6.5 7l1 13h9l1-13"/><path d="M10 11v5.5M14 11v5.5"/></svg></button>
+      </div>
+      <div class="pg"><button id="zOut" aria-label="Küçült" title="Küçült"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M8.5 11h5M16 16l4 4"/></svg></button><button id="zIn" aria-label="Büyüt" title="Büyüt"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M8.5 11h5M11 8.5v5M16 16l4 4"/></svg></button></div>
+      <button id="zAraclar" class="genis" title="Görsel araçlar (G)" aria-label="Görsel araçlar"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="3.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><path d="M14 17h6M17 14v6"/></svg><span>Araçlar</span></button>
+      <button id="zNot" class="genis" title="Notlar: sürükleyerek boş sayfa aç" aria-pressed="false" aria-label="Notlar"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 11h7M9 15h7M9 19h4"/></svg><span>Notlar</span></button>
+    </div>
+    <button class="sun" id="pFull">Tam ekran</button>
+    <button id="pEtk" class="etkd" title="Bu başlığın etkinlikleri" aria-label="Bu başlığın etkinlikleri" aria-haspopup="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5v15l13-7.5z"/></svg><span>Etkinlikler</span></button>
+    <button id="pClose">Kapat ✕</button>
+  </div>
+  <iframe id="pFrame" title="Etkinlik" allow="fullscreen"></iframe>
+  <div id="pdfView" tabindex="0" aria-label="Sayfalar" hidden></div>
+  <div id="notKat"></div>
+
+
+</div>
+
+<div id="subeDlg" class="dlg" role="dialog" aria-modal="true" aria-labelledby="subeT">
+  <div class="dkutu">
+    <h3 id="subeT">Şubeler</h3>
+    <p>Etkinlikler seçili şube için açılır.</p>
+    <div id="subeList" class="subeler"></div>
+    <form id="subeForm" class="satir">
+      <label for="subeIn">Yeni şube</label>
+      <input id="subeIn" maxlength="12" autocomplete="off">
+      <button type="submit">Ekle</button>
+    </form>
+    <div class="dalt"><button type="button" data-kapat class="sunb">Tamam</button></div>
+  </div>
+</div>
+
+<div id="kitapDlg" class="dlg" role="dialog" aria-modal="true" aria-labelledby="kitapT">
+  <div class="dkutu">
+    <h3 id="kitapT">Ders kitabı</h3>
+    <p id="kitapNot"></p>
+    <div id="kitapList" class="liste"></div>
+    <div id="kitapYapi" class="kyapi"></div>
+    <p class="durum" id="kitapDurum" role="status"></p>
+    <div class="dalt"><button type="button" id="kitapEkle" class="mavib">+ Kitap PDF'i ekle</button><button type="button" data-kapat class="sunb">Tamam</button></div>
+  </div>
+</div>
+
+<div id="etkDlg" class="dlg" role="dialog" aria-modal="true" aria-labelledby="etkT">
+  <div class="dkutu">
+    <h3 id="etkT">Etkinlikler</h3>
+    <p id="etkAlt"></p>
+    <div id="etkList" class="liste"></div>
+    <div class="dalt"><button type="button" id="etkSayfa">Kitap sayfalarını değiştir</button><button type="button" data-kapat class="sunb">Tamam</button></div>
+  </div>
+</div>
+
+<div id="araDlg" class="dlg" role="dialog" aria-modal="true" aria-labelledby="araT">
+  <form class="dkutu" id="araForm">
+    <h3 id="araT">Kitap sayfaları</h3>
+    <p id="araAlt"></p>
+    <div id="araIc">
+      <div class="satir" id="araKitapS"><label for="araKitap">Kitap</label><select id="araKitap"></select></div>
+      <div class="satir"><label for="araBas">İlk sayfa</label><input id="araBas" type="number" min="1" inputmode="numeric" required>
+        <label for="araSon">Son sayfa</label><input id="araSon" type="number" min="1" inputmode="numeric" required></div>
+      <p class="kucuk">PDF'teki sayfa sırasını yazın (kitabın kenarında basılı numara değil). “Kitapta bul” başlığı kitabın metninde arar.</p>
+      <p class="durum" id="araDurum" role="status"></p>
+    </div>
+    <div class="dalt">
+      <button type="button" id="araBul" class="mavib">Kitapta bul</button>
+      <button type="button" id="araKaldir" class="kirmizib">Kaldır</button>
+      <button type="button" data-kapat>Vazgeç</button>
+      <button type="submit" class="sunb" id="araKaydet">Kaydet</button>
+    </div>
+  </form>
+</div>
+
+<div id="sayiDlg" class="dlg" role="dialog" aria-modal="true" aria-labelledby="sayiT">
+  <div class="dkutu">
+    <h3 id="sayiT">Sayı araçları</h3>
+    <div class="sy-iki"><div id="sayiList" role="group" aria-label="Araç seç"></div><div id="sayiIc"></div></div>
+    <div class="dalt"><button type="button" data-kapat class="sunb">Kapat</button></div>
+  </div>
+</div>
+
+<input type="file" id="pdfIn" accept="application/pdf,.pdf" multiple hidden>
+<div id="toast" role="status"></div>
+
+<script src="js/data.js?v=38"></script>
+<script src="js/app.js?v=45"></script>
+<script src="js/tuval.js?v=4"></script>
+<script src="js/kesir-cubuk.js?v=22"></script>
+<script src="js/onluk.js?v=1"></script>
+<script src="js/gorsel.js?v=17"></script>
+<script src="js/grup.js?v=6"></script>
+<script src="js/notlar.js?v=2"></script>
+<script src="js/geo-ac.js?v=2"></script>
+<script src="js/sayi.js?v=1"></script>
+<script>(function(){const el=document.getElementById('pSaat');const yaz=()=>{const d=new Date();el.textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');};yaz();setInterval(yaz,1000);})();</script>
+</body>
+</html>

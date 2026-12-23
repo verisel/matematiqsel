@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sayı doğrusunda tam sayılar</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="etkinlik.css?v=3">
+<style>
+svg{width:100%;height:auto;max-height:28vh;display:block;margin:0.375rem 0}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(13.75rem,1fr));gap:0.5rem 1.375rem;background:var(--tint);border-radius:1.125rem;padding:clamp(0.5rem,1.4vh,1rem) 1.125rem}
+.ctl label{font-weight:800}
+</style></head>
+<body><div class="wrap">
+<h1>Sayı doğrusunda tam sayılarla toplama</h1>
+<p class="lead">Başlangıç sayısını ve eklenecek sayıyı seçin. Önce tahmininizi yazın, sonra “Hareket et”e basın.</p>
+<div class="ctl">
+  <label>Başlangıç: <span id="aV"></span><input type="range" id="a" min="-8" max="8" value="-3"></label>
+  <label>Eklenen sayı: <span id="bV"></span><input type="range" id="b" min="-8" max="8" value="5"></label>
+  <label>Tahmininiz<br><input type="number" id="t" min="-20" max="20" placeholder="?"></label>
+</div>
+<p class="big" id="eq"></p>
+<svg id="s" viewBox="0 0 1000 200" role="img" aria-label="Sayı doğrusu"></svg>
+<div class="row"><button id="go">Hareket et</button><button class="alt" id="rnd">Yeni soru</button></div>
+<p class="msg" id="msg"></p>
+<div class="ask">Tartışalım: Pozitif bir sayı eklemek bizi hangi yöne götürür? Negatif bir sayı eklemek ise? Toplamın sıfır olduğu durumları bulun.</div>
+</div>
+<script>
+{
+const $ = id => document.getElementById(id);
+const X = n => 500 + n * 29;
+let anim = 0;
+function eq(){ const a=+$('a').value, b=+$('b').value; $('aV').textContent=a; $('bV').textContent=b; $('eq').textContent = `(${a}) + (${b}) = ?`; }
+function draw(k){
+  const a=+$('a').value, b=+$('b').value, end=a + b * k;
+  let s = `<line x1="20" y1="120" x2="980" y2="120" stroke="#141a3a" stroke-width="4"/>`;
+  for (let n=-16;n<=16;n++){ const big = n%5===0;
+    s += `<line x1="${X(n)}" y1="${big?106:112}" x2="${X(n)}" y2="${big?134:128}" stroke="#141a3a" stroke-width="${big?3:2}"/>`;
+    s += `<text x="${X(n)}" y="162" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="${big?19:15}" fill="${n<0?'#c2331a':n>0?'#2346d8':'#141a3a'}">${n}</text>`; }
+  if (k>0){ const c = b>=0 ? '#2346d8' : '#ff6b4a';
+    s += `<path d="M${X(a)} 110 Q${(X(a)+X(end))/2} ${110-Math.min(90,Math.abs(X(end)-X(a))*.5)} ${X(end)} 110" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round"/>`;
+    s += `<circle cx="${X(end)}" cy="120" r="11" fill="${c}"/>`; }
+  s += `<circle cx="${X(a)}" cy="120" r="11" fill="#ffd23f" stroke="#141a3a" stroke-width="3"/>`;
+  $('s').innerHTML = s;
+}
+function go(){
+  cancelAnimationFrame(anim);
+  const a=+$('a').value, b=+$('b').value, t=$('t').value, t0=performance.now();
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const step = now => { const k = reduce ? 1 : Math.min(1,(now-t0)/900); draw(k); if (k<1) anim=requestAnimationFrame(step); else done(); };
+  const done = () => {
+    $('eq').textContent = `(${a}) + (${b}) = ${a+b}`;
+    if (t===''){ $('msg').className='msg'; $('msg').textContent='Sonuç: ' + (a+b); }
+    else if (+t===a+b){ $('msg').className='msg ok'; $('msg').textContent='Tahmininiz doğru!'; }
+    else { $('msg').className='msg no'; $('msg').textContent=`Tahmin ${t}, sonuç ${a+b}. Ok hangi yöne gitti?`; }
+  };
+  anim = requestAnimationFrame(step);
+}
+['a','b'].forEach(i => $(i).oninput = () => { eq(); draw(0); $('msg').textContent=''; });
+$('go').onclick = go;
+$('rnd').onclick = () => { $('a').value = Math.round(Math.random()*16-8); $('b').value = Math.round(Math.random()*16-8); $('t').value=''; eq(); draw(0); $('msg').textContent=''; };
+eq(); draw(0);
+}
+</script><script src="sigdir.js?v=3"></script>
+<script>Sigdir(() => document.querySelector('.wrap'), () => innerHeight);</script>
+</body></html>

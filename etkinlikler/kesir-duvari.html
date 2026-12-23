@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kesir duvarı</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="etkinlik.css?v=3">
+<style>
+.wall{display:grid;gap:0.375rem;margin:0.625rem 0}
+.strip{display:grid;gap:0.25rem}
+.cell{border:0;border-radius:0.5rem;min-height:clamp(1.625rem,4.6vh,2.875rem);padding:0;background:var(--tint);color:var(--ink);font:800 1rem "Nunito";transition:background .15s}
+.cell.on{background:var(--c);color:#fff}
+.found{display:flex;flex-wrap:wrap;gap:0.5rem;margin-top:0.625rem}
+.found span{background:var(--tint);border-radius:62.4375rem;padding:0.375rem 0.875rem;font-weight:800}
+</style></head>
+<body><div class="wrap">
+<h1>Kesir duvarı</h1>
+<p class="lead">Şeritlerdeki parçalara dokunarak boyayın. Boyalı uzunluklar aynı olan kesirler <b>denk kesirlerdir</b>.</p>
+<div class="ask">Soru: 1/2 ile aynı uzunluğu gösteren kaç farklı kesir bulabilirsiniz? Paylar ve paydalar arasında nasıl bir ilişki var?</div>
+<div class="wall" id="wall"></div>
+<div class="row"><button id="check">Denk olanları göster</button><button class="alt" id="reset">Temizle</button></div>
+<p class="msg" id="msg"></p>
+<div class="found" id="found"></div>
+</div>
+<script>
+{
+const P = [1,2,3,4,5,6,8,10,12];
+const C = ['#141a3a','#2346d8','#ff6b4a','#12a4a8','#7a4fe0','#e09a00','#d6336c','#0f7a4f','#5a6185'];
+const on = P.map(() => 0);
+const wall = document.getElementById('wall');
+function draw(){
+  wall.innerHTML = P.map((p,r) => `<div class="strip" style="grid-template-columns:repeat(${p},1fr);--c:${C[r]}">${
+    Array.from({length:p},(_,i) => `<button class="cell ${i<on[r]?'on':''}" data-r="${r}" data-i="${i}" aria-label="${p} parçalı şerit, ${i+1}. parça">${p===1?'1':'1/'+p}</button>`).join('')}</div>`).join('');
+}
+wall.onclick = e => {
+  const b = e.target.closest('.cell'); if (!b) return;
+  const r = +b.dataset.r, i = +b.dataset.i;
+  on[r] = on[r] === i + 1 ? i : i + 1;
+  draw(); document.getElementById('msg').textContent = '';
+};
+document.getElementById('check').onclick = () => {
+  const L = P.map((p,r) => ({p, a:on[r]})).filter(x => x.a > 0);
+  const msg = document.getElementById('msg'), f = document.getElementById('found');
+  if (L.length < 2){ msg.className = 'msg no'; msg.textContent = 'En az iki şeritte boyama yapın.'; f.innerHTML=''; return; }
+  const v = L[0].a / L[0].p;
+  const same = L.every(x => Math.abs(x.a / x.p - v) < 1e-9);
+  msg.className = 'msg ' + (same ? 'ok' : 'no');
+  msg.textContent = same ? 'Harika! Bu kesirlerin hepsi denk.' : 'Boyalı uzunluklar eşit değil. Kenarlarını hizalayarak tekrar deneyin.';
+  f.innerHTML = L.map(x => `<span>${x.a}/${x.p}</span>`).join('');
+};
+document.getElementById('reset').onclick = () => { on.fill(0); draw(); document.getElementById('msg').textContent=''; document.getElementById('found').innerHTML=''; };
+draw();
+}
+</script><script src="sigdir.js?v=3"></script>
+<script>Sigdir(() => document.querySelector('.wrap'), () => innerHeight);</script>
+</body></html>

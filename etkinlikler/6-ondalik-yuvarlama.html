@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ondalık gösterimlerde yuvarlama</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&family=Inter:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="motor.css?v=3">
+</head>
+<body>
+<script src="motor.js?v=2"></script>
+<script>
+{
+const v2 = n => (n / 100).toFixed(2).replace('.', ',');      // yüzde birlik tam sayıdan "a,bc"
+const v1 = n => (n / 10).toFixed(1).replace('.', ',');       // onda birlik tam sayıdan "a,b"
+/* sayı doğrusu: sol ve sağ uç etiketleri, 10 parça, işaretli nokta ve ortadaki yarı yol çizgisi */
+function dogru(sol, sag, k, nokta){
+  const L = 70, Rr = 690, y = 74, X = i => L + i * (Rr - L) / 10;
+  let s = `<svg viewBox="0 0 760 150" role="img" aria-label="Sayı doğrusu"><line x1="20" x2="740" y1="${y}" y2="${y}" stroke="#0d1530" stroke-width="3"/>
+    <path d="M740 ${y} l-12 -7 v14z M20 ${y} l12 -7 v14z" fill="#0d1530"/>
+    <line x1="${X(5)}" x2="${X(5)}" y1="${y - 40}" y2="${y + 40}" stroke="#f5b942" stroke-width="3" stroke-dasharray="6 5"/>
+    <text x="${X(5)}" y="${y - 46}" text-anchor="middle" font-size="13" font-weight="700" fill="#b7791f">orta nokta</text>`;
+  for (let i = 0; i <= 10; i++){ const uc = i === 0 || i === 10;
+    s += `<line x1="${X(i)}" x2="${X(i)}" y1="${y - (uc ? 16 : 9)}" y2="${y + (uc ? 16 : 9)}" stroke="#0d1530" stroke-width="${uc ? 3 : 2}"/>`; }
+  s += `<text x="${X(0)}" y="${y + 46}" text-anchor="middle" font-size="22" font-weight="800">${sol}</text><text x="${X(10)}" y="${y + 46}" text-anchor="middle" font-size="22" font-weight="800">${sag}</text>`;
+  if (k != null) s += `<circle cx="${X(k)}" cy="${y}" r="10" fill="#e5332a"/><text x="${X(k)}" y="${y + 46}" text-anchor="middle" font-size="18" font-weight="800" fill="#e5332a">${nokta}</text>`;
+  return s + '</svg>';
+}
+Motor({
+  baslik: 'Ondalık gösterimlerde yuvarlama',
+  alt: '6. sınıf · Sayılar ve Nicelikler (2)',
+  turler: [
+    {ad: 'Hangisine daha yakın?', uret(R){
+      const a = R.ri(0, 20), b = R.ri(0, 8), c = R.ri(1, 9), alt = a * 10 + b, x = alt * 10 + c;
+      const sol = v1(alt), sag = v1(alt + 1);
+      const dogruC = c < 5 ? sol : c > 5 ? sag : 'İkisine de eşit uzaklıkta';
+      return {soru: `${v2(x)} sayısı ${sol} ile ${sag} sayılarından hangisine daha yakındır?`, gorsel: dogru(sol, sag, c, v2(x)),
+        secenek: [dogruC, ...[sol, sag, 'İkisine de eşit uzaklıkta'].filter(o => o !== dogruC)],
+        aciklama: c === 5 ? `${v2(x)} tam ortadadır; iki sayıya da 0,05 uzaklıktadır.` : `${v2(x)}, ${dogruC} sayısına ${c < 5 ? c : 10 - c} yüzde birlik (0,0${c < 5 ? c : 10 - c}) uzaklıktadır.`};
+    }},
+    {ad: 'Onda birlere yuvarla', uret(R){
+      const alt = R.ri(1, 300), c = R.ri(1, 9), x = alt * 10 + c, yuk = c >= 5 ? alt + 1 : alt;
+      return {soru: `${v2(x)} sayısını onda birler basamağına yuvarlayınız.`, gorsel: dogru(v1(alt), v1(alt + 1), c, v2(x)),
+        secenek: [v1(yuk), v1(c >= 5 ? alt : alt + 1), v2(x), String(Math.round(x / 100))].filter((o, i, A) => A.indexOf(o) === i).concat([v1(yuk + 2)]).slice(0, 4),
+        aciklama: `Yüzde birler basamağındaki rakam ${c}; ${c >= 5 ? '5 ya da daha büyük olduğu için yukarı' : '5\'ten küçük olduğu için aşağı'} yuvarlanır: ${v1(yuk)}.`};
+    }},
+    {ad: 'En yakın doğal sayı', uret(R){
+      const a = R.ri(0, 40), b = R.ri(1, 9), x = a * 10 + b, yuk = b >= 5 ? a + 1 : a;
+      return {soru: `${v1(x)} sayısını en yakın doğal sayıya yuvarlayınız.`, gorsel: dogru(String(a), String(a + 1), b, v1(x)),
+        secenek: [String(yuk), String(b >= 5 ? a : a + 1), v1(x), String(b >= 5 ? a + 2 : (a > 0 ? a - 1 : a + 2))],
+        aciklama: `Onda birler basamağındaki rakam ${b}; ${b >= 5 ? 'yukarı' : 'aşağı'} yuvarlanır: ${yuk}.`};
+    }},
+    {ad: 'Hangisi yuvarlanınca?', uret(R){
+      const h = R.ri(11, 299);                    // hedef: h / 10
+      const icinde = R.ri(-5, 4) + h * 10, dis = R.karistir([...R.karistir([6, 7, 8, 9]).slice(0, 2).map(d => h * 10 + d), ...R.karistir([6, 7, 8, 9]).slice(0, 2).map(d => h * 10 - d)]).slice(0, 3);
+      return {soru: `Onda birler basamağına yuvarlandığında <b>${v1(h)}</b> olan sayı hangisidir?`, gorsel: dogru(v1(h - 1), v1(h + 1), null),
+        secenek: [v2(icinde), ...dis.map(v2)],
+        aciklama: `${v1(h)} sayısına yuvarlanan sayılar ${v2(h * 10 - 5)} ile ${v2(h * 10 + 4)} arasındadır.`};
+    }},
+  ]
+});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Doğrusal ilişkiler</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="etkinlik.css?v=3">
+<style>
+.g{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:1.375rem;align-items:start}
+@media(max-width:760px){.g{grid-template-columns:minmax(0,1fr)}}
+svg{width:100%;height:auto;max-height:58vh;display:block;border-radius:1rem;background:#fff;border:2px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:clamp(0.9375rem,2.4vh,1.25rem);text-align:center}
+td,th{border:2px solid var(--line);padding:clamp(2px,.6vh,0.375rem)}
+th{background:var(--tint)}
+.ctl label{display:block;font-weight:800;margin:clamp(0.25rem,1vh,0.625rem) 0}
+</style></head>
+<body><div class="wrap">
+<h1>Doğrusal ilişkiler: eğim ve kayma</h1>
+<p class="lead">Kaydırıcılarla m ve n değerlerini değiştirin; denklem, tablo ve grafik birlikte değişir.</p>
+<p class="big" id="eq"></p>
+<div class="g">
+  <svg id="s" viewBox="0 0 440 440" role="img" aria-label="Koordinat düzlemi"></svg>
+  <div class="ctl">
+    <label>Eğim m = <span id="mV"></span><input type="range" id="m" min="-4" max="4" step="0.5" value="1"></label>
+    <label>n (y eksenini kestiği yer) = <span id="nV"></span><input type="range" id="n" min="-6" max="6" step="1" value="2"></label>
+    <table><thead><tr><th>x</th><th>y</th></tr></thead><tbody id="tb"></tbody></table>
+  </div>
+</div>
+<div class="ask">Tartışalım: m negatif olunca doğru nasıl değişir? x bir artınca y ne kadar değişir, bunu tabloda nerede görüyorsunuz? Bir taksi ücretini bu modelle anlatın.</div>
+</div>
+<script>
+{
+const $ = id => document.getElementById(id);
+const S = 20, O = 220, P = v => O + v * S, Q = v => O - v * S;
+function fmt(v){ return Number.isInteger(v) ? String(v) : v.toFixed(1).replace('.', ','); }
+function draw(){
+  const m = +$('m').value, n = +$('n').value;
+  $('mV').textContent = fmt(m); $('nV').textContent = n;
+  const ms = m === 0 ? '' : (m === 1 ? 'x' : m === -1 ? '-x' : fmt(m) + 'x');
+  const ns = n === 0 ? (m === 0 ? '0' : '') : (ms ? (n > 0 ? ' + ' + n : ' - ' + (-n)) : String(n));
+  $('eq').textContent = `y = ${ms}${ns}`;
+  let g = '';
+  for (let i=-10;i<=10;i++) g += `<line x1="${P(i)}" y1="20" x2="${P(i)}" y2="420" stroke="#eef0f8"/><line x1="20" y1="${Q(i)}" x2="420" y2="${Q(i)}" stroke="#eef0f8"/>`;
+  g += `<line x1="20" y1="${O}" x2="420" y2="${O}" stroke="#141a3a" stroke-width="2.5"/><line x1="${O}" y1="20" x2="${O}" y2="420" stroke="#141a3a" stroke-width="2.5"/>`;
+  for (let i=-10;i<=10;i+=2) if (i) g += `<text x="${P(i)}" y="${O+18}" font-size="12" text-anchor="middle" fill="#5a6185">${i}</text><text x="${O-8}" y="${Q(i)+4}" font-size="12" text-anchor="end" fill="#5a6185">${i}</text>`;
+  g += `<line x1="${P(-10)}" y1="${Q(m*-10+n)}" x2="${P(10)}" y2="${Q(m*10+n)}" stroke="#2346d8" stroke-width="4"/>`;
+  // eğim üçgeni
+  g += `<path d="M${P(0)} ${Q(n)} H${P(1)} V${Q(m+n)}" fill="none" stroke="#ff6b4a" stroke-width="3" stroke-dasharray="6 4"/>`;
+  g += `<circle cx="${P(0)}" cy="${Q(n)}" r="7" fill="#ffd23f" stroke="#141a3a" stroke-width="2"/>`;
+  g += `<text x="${P(1)+6}" y="${(Q(n)+Q(m+n))/2+4}" font-size="15" font-weight="800" fill="#ff6b4a">${fmt(m)}</text>`;
+  $('s').innerHTML = `<defs><clipPath id="c"><rect x="20" y="20" width="400" height="400"/></clipPath></defs><g clip-path="url(#c)">${g}</g>`;
+  $('tb').innerHTML = [-2,-1,0,1,2,3].map(x => `<tr><td>${x}</td><td>${fmt(m*x+n)}</td></tr>`).join('');
+}
+['m','n'].forEach(i => $(i).oninput = draw);
+draw();
+}
+</script><script src="sigdir.js?v=3"></script>
+<script>Sigdir(() => document.querySelector('.wrap'), () => innerHeight);</script>
+</body></html>
