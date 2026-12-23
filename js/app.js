@@ -221,6 +221,7 @@ const subeNav = () => { const n = pan.querySelector('.sekmeler'); if (n) n.outer
 const arka = s => `<div class="yuz arka">
   <div class="ust">
     <h2>${s}. sınıf<small>${kitapMi(s) ? 'Ders kitabının içindekilerine göre' : 'MEB öğretim programına göre'}</small></h2>
+    <button class="kitapb" data-kitaplar aria-haspopup="dialog" title="Bilgisayarınızdaki ders kitabı PDF'ini ekleyin">+ Ders kitabı ekle</button>
     ${subeSekme(s)}
     <button class="geri" data-geri aria-label="Kademelere dön">← <span>Kademeler</span></button></div>
   <div class="govde"><div class="temalar">${temaListe(s)}</div><div class="detay" aria-live="polite">${bos(s)}</div></div>
