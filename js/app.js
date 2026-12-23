@@ -218,13 +218,10 @@ const subeSekme = s => { const sec = subeSec(s);
   return `<nav class="sekmeler" aria-label="Şubeler">${subeler(s).map(x =>
     `<button class="sek" data-subesec="${esc(x)}"${x === sec ? ' aria-current="true"' : ''}>${esc(x)}</button>`).join('')}<button class="sek arti" data-sube aria-haspopup="dialog" aria-label="Şube ekle veya çıkar" title="Şube ekle veya çıkar">+</button></nav>`; };
 const subeNav = () => { const n = pan.querySelector('.sekmeler'); if (n) n.outerHTML = subeSekme(acikS); };
-const resmiKitap = s => { const l = (window.RESMI_KITAP || {})[s] || [];
-  return l.length ? `<nav class="mebk" aria-label="MEB ders kitapları"><span>MEB kitabı</span>${l.map((u, k) =>
-    `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer" aria-label="${s}. sınıf ${k + 1}. ders kitabını MEB sitesinde aç" title="MEB sitesinde açılır">${k + 1}. kitap ↗</a>`).join('')}</nav>` : ''; };
 const arka = s => `<div class="yuz arka">
   <div class="ust">
     <h2>${s}. sınıf<small>${kitapMi(s) ? 'Ders kitabının içindekilerine göre' : 'MEB öğretim programına göre'}</small></h2>
-    ${resmiKitap(s)}
+    <button class="kitapb" data-kitaplar aria-haspopup="dialog" title="Bilgisayarınızdaki ders kitabı PDF'ini ekleyin">+ Ders kitabı ekle</button>
     ${subeSekme(s)}
     <button class="geri" data-geri aria-label="Kademelere dön">← <span>Kademeler</span></button></div>
   <div class="govde"><div class="temalar">${temaListe(s)}</div><div class="detay" aria-live="polite">${bos(s)}</div></div>
@@ -361,6 +358,7 @@ $('#pdfIn').onchange = async e => {
         yeni = {id: ref.id, ad, asset: r.id};
       } else {
         const id = 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), t = Date.now();
+        navigator.storage?.persist?.().catch(() => {});   // tarayıcı yer açarken kitabı silmesin
         await idbIs('pdf', 'readwrite', st => st.put({id, key, ad, blob: f, t}));
         (D.pdf[key] ||= []).push(yeni = {id, ad, blob: f, t});
       }
@@ -556,7 +554,7 @@ function kitapCiz(){
   const s = acikS, l = kitaplar(s), yuk = D.yuk[kitapAnahtar(s)];
   $('#kitapT').textContent = `${s}. sınıf ders kitabı`;
   $('#kitapNot').textContent = D.yaz
-    ? `MEB ${s}. sınıf matematik ders kitabının PDF'ini ekleyin. Kitap eklenince içindekiler sayfası okunur; soldaki temalar, sağdaki başlıklar ve sayfaları kendiliğinden oluşur. İki kitaplı derslerde iki PDF'i de ekleyin (birlikte seçebilirsiniz); dosya adlarındaki sıraya göre 1. kitabın temaları önce, 2. kitabınkiler sonra gelir. Yanlış bağlanan sayfayı başlıktaki “Değiştir” ile düzeltebilirsiniz.${D.bulut ? ' Bir dosya en fazla 32 MB olabilir; daha büyük kitabı parçalara bölüp ayrı ayrı ekleyin.' : ''}`
+    ? `MEB ${s}. sınıf matematik ders kitabının PDF'ini ekleyin. Kitap eklenince içindekiler sayfası okunur; soldaki temalar, sağdaki başlıklar ve sayfaları kendiliğinden oluşur. İki kitaplı derslerde iki PDF'i de ekleyin (birlikte seçebilirsiniz); dosya adlarındaki sıraya göre 1. kitabın temaları önce, 2. kitabınkiler sonra gelir. Yanlış bağlanan sayfayı başlıktaki “Değiştir” ile düzeltebilirsiniz.${D.bulut ? ' Bir dosya en fazla 32 MB olabilir; daha büyük kitabı parçalara bölüp ayrı ayrı ekleyin.' : ' Kitap bilgisayarınızdan açılır, internete yüklenmez; bu tarayıcıda saklanır.'}`
     : 'Bu sınıfın ders kitabı sayfaları.';
   $('#kitapList').innerHTML = (l.length ? l.map(p => `<div class="ksatir"><span>${esc(p.ad)}</span><button type="button" data-kac="${esc(p.id)}">Aç</button>${D.yaz ? `<button type="button" data-kkur="${esc(p.id)}" title="Başlıkları ve sayfaları bu kitabın içindekilerinden yeniden oluşturur">Başlıkları kur</button>` : ''}${D.yaz
     ? `<button type="button" class="x" data-ksil="${esc(p.id)}" aria-label="${esc(p.ad)} kitabını sil">✕</button>` : ''}</div>`).join('') : '<p class="kucuk">Henüz kitap eklenmedi.</p>')
