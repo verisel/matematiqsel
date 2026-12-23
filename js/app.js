@@ -218,9 +218,13 @@ const subeSekme = s => { const sec = subeSec(s);
   return `<nav class="sekmeler" aria-label="Şubeler">${subeler(s).map(x =>
     `<button class="sek" data-subesec="${esc(x)}"${x === sec ? ' aria-current="true"' : ''}>${esc(x)}</button>`).join('')}<button class="sek arti" data-sube aria-haspopup="dialog" aria-label="Şube ekle veya çıkar" title="Şube ekle veya çıkar">+</button></nav>`; };
 const subeNav = () => { const n = pan.querySelector('.sekmeler'); if (n) n.outerHTML = subeSekme(acikS); };
+const resmiKitap = s => { const l = (window.RESMI_KITAP || {})[s] || [];
+  return l.length ? `<nav class="mebk" aria-label="MEB ders kitapları"><span>MEB kitabı</span>${l.map((u, k) =>
+    `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer" aria-label="${s}. sınıf ${k + 1}. ders kitabını MEB sitesinde aç" title="MEB sitesinde açılır">${k + 1}. kitap ↗</a>`).join('')}</nav>` : ''; };
 const arka = s => `<div class="yuz arka">
   <div class="ust">
     <h2>${s}. sınıf<small>${kitapMi(s) ? 'Ders kitabının içindekilerine göre' : 'MEB öğretim programına göre'}</small></h2>
+    ${resmiKitap(s)}
     ${subeSekme(s)}
     <button class="geri" data-geri aria-label="Kademelere dön">← <span>Kademeler</span></button></div>
   <div class="govde"><div class="temalar">${temaListe(s)}</div><div class="detay" aria-live="polite">${bos(s)}</div></div>

@@ -22,6 +22,11 @@ window.SITE = {
 
 const A = (...adlar) => adlar.map(ad => ({ ad, link: "" }));
 
+/* MEB'in resmî ders kitabı adresleri (2026-2027). Kitaplar bu sitede durmaz, Bakanlığın sunucusunda açılır.
+   Yeni eğitim yılında adresleri buradan güncelleyin. 8. sınıf için resmî adres bulununca eklenir. */
+window.RESMI_KITAP = Object.fromEntries([5, 6, 7].map(s => [s, [1, 2].map(k =>
+  `https://cdn.eba.gov.tr/temel-egitim/yayin/2026-2027/ktp/matematik${s}-${k}.pdf`)]));
+
 window.KADEMELER = {
   5: [
     { ad: "Geometrik Şekiller", kod: "MAT.5.3", saat: 38,
