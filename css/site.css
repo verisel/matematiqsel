@@ -860,7 +860,3 @@ body.etk-tam .yuz.on{visibility:hidden}
 .dg.kt{font-size:.8125rem}
 .etk-gomu{min-height:0}
 @media(max-width:899px){.etk-gomu{min-height:520px}}
-
-/* bilgisayardan ders kitabı ekleme */
-.kitapb{border:0;border-radius:0.625rem;background:var(--ink);color:#fff;font:600 0.875rem "Inter";min-height:2.5rem;padding:0.5rem 0.875rem;flex:none;white-space:nowrap}
-.kitapb:focus-visible{outline:3px solid #fff;outline-offset:2px}
