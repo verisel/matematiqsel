@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Uzunluk atölyesi</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="etkinlik.css?v=3">
+<style>
+[hidden]{display:none!important}
+.ust{display:flex;flex-wrap:wrap;gap:0.5rem 1.5rem;align-items:center;justify-content:space-between;margin-bottom:0.75rem}
+.ust h1{margin:0}
+.sek{display:flex;flex-wrap:wrap;gap:0.375rem}
+.sek button{background:var(--tint);color:var(--ink)}
+.sek button[aria-selected=true]{background:var(--ink);color:#fff}
+.lead{margin-bottom:0.75rem}
+.iki{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:1.25rem;align-items:start}
+@media(max-width:760px){.iki{grid-template-columns:minmax(0,1fr)}}
+.kutu{background:var(--tint);border-radius:1.125rem;padding:0.875rem 1.125rem}
+.sec{display:flex;flex-wrap:wrap;gap:0.375rem;margin-bottom:0.75rem}
+.sec button{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+.sec button[aria-pressed=true]{background:var(--sun);box-shadow:inset 0 0 0 2px var(--ink)}
+label{font-weight:800}
+select{font:inherit;font-weight:800;font-size:1.25rem;padding:0.5rem 0.625rem;border:2px solid var(--line);border-radius:0.75rem;background:#fff;color:var(--ink)}
+input[type=text]{font:inherit;font-weight:800;font-size:1.25rem;width:7.5rem;padding:0.5rem 0.625rem;border:2px solid var(--line);border-radius:0.75rem;color:var(--ink)}
+input[type=text]:focus-visible,select:focus-visible{outline:0.1875rem solid var(--sun);outline-offset:2px}
+svg{display:block;width:100%;height:auto}
+svg text{font-family:Nunito,sans-serif;font-weight:800}
+#olcSvg{max-height:52vh}
+.birimler{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0.5rem;margin:0.75rem 0}
+.birimler div{background:#fff;border-radius:0.875rem;padding:0.5rem;text-align:center;border:2px solid var(--line)}
+.birimler b{display:block;font:800 clamp(1.125rem,2.4vw,1.75rem)/1.15 "Baloo 2",sans-serif;overflow-wrap:anywhere}
+.birimler span{color:var(--soft);font-weight:700;font-size:0.9375rem}
+.m{color:#2346d8}.d{color:#0b7478}.c{color:#b4371a}.i{color:#6b3fa3}
+/* basamak tablosu */
+.bas{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0.375rem;margin:0.75rem 0}
+.bas button{position:relative;display:grid;gap:0.25rem;justify-items:center;padding:0.5rem 0.125rem;background:var(--tint);color:var(--ink);border:3px solid transparent;border-radius:1rem}
+.bas button[aria-pressed=true]{background:#fff6d2;border-color:var(--sun)}
+.bas .bas-ad{font-size:clamp(0.625rem,1.3vw,0.9375rem);font-weight:700;color:var(--soft)}
+.bas .bas-kis{font:800 clamp(1.125rem,2.4vw,1.625rem)/1 "Baloo 2",sans-serif}
+.bas .rakam{font:800 clamp(1.75rem,6vw,4.25rem)/1.1 "Baloo 2",sans-serif;color:var(--blue)}
+.bas .rakam.sol{color:#c3c9e4}
+.bas .virgul{position:absolute;right:-0.55rem;bottom:0.1rem;z-index:1;font:800 clamp(2rem,6.4vw,4.5rem)/1 "Baloo 2",sans-serif;color:var(--coral)}
+.oklar{display:flex;flex-wrap:wrap;gap:0.625rem;justify-content:space-between}
+.grup{display:flex;align-items:center;gap:0.5rem}
+.sonuc{text-align:center;margin:0.5rem 0}
+/* raflar */
+.kart-nesne{display:flex;flex-wrap:wrap;align-items:center;gap:0.375rem 1rem}
+.raf{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0.5rem;margin:0.75rem 0}
+.raf button{display:grid;gap:0.25rem;justify-items:center;align-content:start;background:#fff;color:var(--ink);border:2px solid var(--line);border-radius:1rem;padding:1.5rem 0.25rem;gap:0.75rem}
+.raf button:hover{border-color:var(--blue)}
+.raf button[aria-pressed=true]{background:#fff6d2;border-color:var(--ink)}
+.raf .kis{font:800 clamp(1.5rem,4vw,2.75rem)/1 "Baloo 2",sans-serif}
+.raf .deger{min-height:1.4em;font:800 clamp(0.75rem,2vw,1.5rem)/1.3 Nunito,sans-serif;overflow-wrap:anywhere}
+.raf .ad{font-size:0.875rem;color:var(--soft);font-weight:700}
+.zincir{display:flex;flex-wrap:wrap;gap:0.375rem;min-height:2.25rem;margin:0.625rem 0}
+.zincir button{min-height:2.25rem;padding:0.125rem 0.75rem;background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+@media(max-width:560px){.birimler{grid-template-columns:repeat(2,minmax(0,1fr))}.bas{gap:0.1875rem}.raf{gap:0.25rem}.bas .bas-ad{display:none}}
+</style></head>
+<body><div class="wrap">
+<div class="ust"><h1>Uzunluk atölyesi</h1>
+  <div class="sek" role="tablist" aria-label="Bölümler">
+    <button role="tab" id="t0" aria-controls="b0">1. Tahmin et, ölç</button>
+    <button role="tab" id="t1" aria-controls="b1">2. Virgülü kaydır</button>
+    <button role="tab" id="t2" aria-controls="b2">3. Hangi birim?</button>
+    <button role="tab" id="t3" aria-controls="b3">4. Sınıf zinciri</button>
+  </div></div>
+
+<section id="b0" role="tabpanel" aria-labelledby="t0">
+  <p class="lead">Bir nesne seçin, yüksekliğini tahmin edin, sonra ölçün. Aynı uzunluk her birimde nasıl yazılıyor?</p>
+  <div class="iki">
+    <svg id="olcSvg" viewBox="0 0 420 420" role="img" aria-label="Ölçülen nesne ve şerit metre"></svg>
+    <div>
+      <div class="sec" id="nesneler" role="group" aria-label="Nesne"></div>
+      <div class="row" id="kendiS" hidden><label for="kendi">Ölçtüğünüz yükseklik (cm)</label><input type="number" id="kendi" min="1" max="240" value="160"></div>
+      <div class="row" style="margin-top:0.5rem"><label for="tah">Tahmininiz (cm)</label><input type="number" id="tah" min="1" max="999" placeholder="?"><button id="olc">Ölç</button></div>
+      <p class="msg" id="olcMsg" role="status"></p>
+      <div class="birimler" id="olcB"></div>
+      <p class="big" id="olcAyir" style="margin:0.5rem 0"></p>
+    </div>
+  </div>
+  <div class="ask">Tartışalım: Metre ile yazılan sayıda virgülden sonraki ilk rakam hangi birimi, ikinci rakam hangi birimi gösteriyor? Yüksekliği tam sayıyla yazmak için hangi birimi seçerdiniz?</div>
+</section>
+
+<section id="b1" role="tabpanel" aria-labelledby="t1" hidden>
+  <p class="lead">Bir uzunluk seçin ya da yazın. Birimlere dokunun: rakamlar yerinde kalır, yalnızca virgül yer değiştirir.</p>
+  <div class="row"><div class="sec" id="ornekler" role="group" aria-label="Örnek uzunluklar" style="margin:0"></div>
+    <span class="grup"><label for="deg">Uzunluk</label><input type="text" id="deg" inputmode="decimal" autocomplete="off" maxlength="11"><select id="degB" aria-label="Birim"></select><button id="degK" class="alt">Yerleştir</button></span></div>
+  <div class="bas" id="bas" role="group" aria-label="Birim seç"></div>
+  <div class="oklar"><button id="yuk">← Bir üst birim (÷ 10)</button><button id="asa">Bir alt birim (× 10) →</button></div>
+  <div class="sonuc" role="status"><p class="big" id="esit" style="margin:0.25rem 0"></p><p id="yol" style="margin:0;font-weight:800;color:var(--soft)"></p></div>
+  <div class="ask">Tartışalım: Birim küçülünce sayı neden büyüyor? Uzunluğun kendisi değişti mi? Metreden kilometreye geçerken virgül kaç basamak kayar?</div>
+</section>
+
+<section id="b2" role="tabpanel" aria-labelledby="t2" hidden>
+  <p class="lead">Bu uzunluğu hangi birimle söylemek daha kullanışlı? Birimlere dokunup sayının nasıl göründüğünü karşılaştırın.</p>
+  <div class="kutu kart-nesne"><span class="big" id="nAd"></span><button class="alt" id="nSon" style="margin-left:auto;background:#fff">Başka uzunluk →</button></div>
+  <div class="raf" id="raf" role="group" aria-label="Birimler"></div>
+  <p class="msg" id="rafMsg" role="status"></p>
+  <div class="ask">Tartışalım: Birden çok birim uygun olabilir mi? Desimetreyle söylemenin kullanışlı olduğu iki uzunluk bulun.</div>
+</section>
+
+<section id="b3" role="tabpanel" aria-labelledby="t3" hidden>
+  <p class="lead">Boylarımızı uç uca eklesek ne kadar uzun olur? Önce tahmin edin, sonra boyları santimetre olarak ekleyin.</p>
+  <form class="row" id="zF"><label for="boy">Boy (cm)</label><input type="number" id="boy" min="80" max="220" placeholder="152"><button type="submit">Ekle</button>
+    <button type="button" class="alt" id="zOr">Örnek: 10 öğrenci ekle</button><button type="button" class="alt" id="zSil">Temizle</button></form>
+  <div class="zincir" id="zL" aria-label="Eklenen boylar"></div>
+  <svg id="zSvg" viewBox="0 0 1000 170" role="img" aria-label="Boy zinciri"></svg>
+  <div class="birimler" id="zB"></div>
+  <p class="msg" id="zMsg" role="status"></p>
+  <div class="ask">Tartışalım: Zincirin 1 hektometre olması için yaklaşık kaç öğrenci gerekir? 1 kilometre için kaç öğrenci gerekir? Nasıl hesapladınız?</div>
+</section>
+</div>
+<script>
+{
+const $ = id => document.getElementById(id);
+const AZ = matchMedia('(prefers-reduced-motion: reduce)');
+/* bütün uzunluklar tam sayı milimetre tutulur; virgül metin olarak yerleştirilir (yuvarlama hatası olmaz) */
+const BR = [['km', 'kilometre', 6], ['hm', 'hektometre', 5], ['dam', 'dekametre', 4], ['m', 'metre', 3], ['dm', 'desimetre', 2], ['cm', 'santimetre', 1], ['mm', 'milimetre', 0]];
+const us = k => BR.find(b => b[0] === k)[2];
+const binlik = t => t.length > 4 ? t.replace(/\B(?=(\d{3})+$)/g, '\u202f') : t;
+const yaz = (mm, k) => { const u = us(k), t = String(mm).padStart(u + 1, '0');
+  const tam = t.slice(0, t.length - u), kus = u ? t.slice(-u).replace(/0+$/, '') : '';
+  return binlik(tam) + (kus ? ',' + kus : ''); };
+const birimKart = (mm, l) => l.map(([k, r]) => `<div><b class="${r}">${mm == null ? '?' : yaz(mm, k)}</b><span>${BR.find(b => b[0] === k)[1]} (${k})</span></div>`).join('');
+
+/* ---------- sekmeler ---------- */
+const sekme = n => { for (let i = 0; i < 4; i++){ const s = i === n; $('b' + i).hidden = !s; $('t' + i).setAttribute('aria-selected', s); $('t' + i).tabIndex = s ? 0 : -1; } };
+for (let i = 0; i < 4; i++){ $('t' + i).onclick = () => sekme(i);
+  $('t' + i).onkeydown = e => { const y = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? 3 : 0; if (y){ e.preventDefault(); const n = (i + y) % 4; sekme(n); $('t' + n).focus(); } }; }
+
+/* ---------- 1. tahmin et, ölç ---------- */
+const NESNE = [['Kapı', 205], ['Öğrenci', 152], ['Sıra', 76], ['Dolap', 183], ['Kendi ölçümünüz', 0]];
+let nes = 0, olculdu = false, anim = 0;
+const P = 1.65, TABAN = 400;                       // 1 cm = 1,65 birim
+const boyCm = () => NESNE[nes][1] || Math.max(1, Math.min(240, Math.round(+$('kendi').value) || 1));
+const cizim = (h, y) => { const x = 60, st = 'stroke="#141a3a" stroke-width="3" stroke-linejoin="round"';
+  if (nes === 0) return `<rect x="${x}" y="${y}" width="145" height="${h}" rx="4" fill="#c98b4b" ${st}/><rect x="${x + 20}" y="${y + 22}" width="105" height="${h * .36}" rx="4" fill="#e0ab70"/><rect x="${x + 20}" y="${y + h * .54}" width="105" height="${h * .36}" rx="4" fill="#e0ab70"/><circle cx="${x + 130}" cy="${y + h * .5}" r="6" fill="#ffd23f" ${st}/>`;
+  if (nes === 1) return `<path d="M${x + 45} ${y + 95}h50l16 65h-20v${h - 160}h-18v-70h-6v70h-18v-${h - 160}h-20z" fill="#2346d8" ${st}/><rect x="${x + 45}" y="${y + 52}" width="50" height="80" rx="14" fill="#ff6b4a" ${st}/><circle cx="${x + 70}" cy="${y + 27}" r="25.5" fill="#f3c69b" ${st}/><path d="M${x + 45} ${y + 24}a25 25 0 0150 0q-25-12-50 0z" fill="#5b3a1e"/>`;
+  if (nes === 2) return `<path d="M${x + 14} ${y + 10}v${h - 10}M${x + 146} ${y + 10}v${h - 10}" stroke="#5a6185" stroke-width="9"/><rect x="${x + 14}" y="${y + 24}" width="132" height="26" fill="#e0ab70" ${st}/><rect x="${x}" y="${y + 1}" width="160" height="14" rx="4" fill="#c98b4b" ${st}/>`;
+  if (nes === 3) return `<rect x="${x}" y="${y}" width="150" height="${h}" rx="5" fill="#8fb7c9" ${st}/><path d="M${x + 75} ${y}v${h}" ${st}/><path d="M${x + 64} ${y + h * .45}v34M${x + 86} ${y + h * .45}v34" stroke="#141a3a" stroke-width="5" stroke-linecap="round"/>`;
+  return `<rect x="${x}" y="${y}" width="140" height="${h}" rx="6" fill="#dfe4fb" ${st} stroke-dasharray="9 7"/>`; };
+function olcCiz(k){                                 // k: şeridin açılma oranı
+  const cm = boyCm(), h = cm * P, ac = cm * k, m = Math.floor(cm / 100), d = Math.floor(cm % 100 / 10), X = 268;
+  let s = `<path d="M20 ${TABAN}H400" stroke="#141a3a" stroke-width="4" stroke-linecap="round"/>` + cizim(h, TABAN - h);
+  const parca = (a, b, r) => { b = Math.min(b, ac); return b > a ? `<rect x="${X}" y="${TABAN - b * P}" width="40" height="${(b - a) * P}" fill="${r}"/>` : ''; };
+  for (let i = 0; i < m; i++) s += parca(i * 100, (i + 1) * 100, i % 2 ? '#5b78ea' : '#2346d8');
+  for (let i = 0; i < d; i++) s += parca(m * 100 + i * 10, m * 100 + (i + 1) * 10, i % 2 ? '#4fc4c7' : '#12a4a8');
+  s += parca(m * 100 + d * 10, cm, '#ff6b4a');
+  if (k) for (let i = 0; i <= ac; i += 10) s += `<path d="M${X} ${TABAN - i * P}h${i % 100 ? 12 : 40}" stroke="#fff" stroke-width="${i % 100 ? 1.5 : 3}"/>`;
+  if (k === 1){ const et = (a, b, t, r) => b > a ? `<text x="${X + 50}" y="${TABAN - (a + b) / 2 * P + 6}" font-size="19" fill="${r}">${t}</text>` : '';
+    const c = cm % 10, ustte = c && c * P < 20;
+    s += et(0, m * 100, m + ' m', '#2346d8') + et(m * 100, m * 100 + d * 10, d + ' dm', '#0b7478')
+      + (c ? `<text x="${X + 50}" y="${TABAN - cm * P - (ustte ? (d * 10 * P < 34 ? 14 : 4) : -6)}" font-size="19" fill="#b4371a">${c} cm</text>` : ''); }
+  $('olcSvg').innerHTML = s;
+}
+function olcSifir(){ cancelAnimationFrame(anim); olculdu = false; $('kendiS').hidden = nes !== 4; $('olcMsg').className = 'msg'; $('olcMsg').textContent = ''; $('olcAyir').textContent = ''; $('olc').disabled = false;
+  $('olcB').innerHTML = birimKart(null, [['m', 'm'], ['dm', 'd'], ['cm', 'c'], ['mm', 'i']]); olcCiz(0);
+  document.querySelectorAll('#nesneler button').forEach((b, i) => b.setAttribute('aria-pressed', i === nes)); }
+$('nesneler').innerHTML = NESNE.map(n => `<button type="button">${n[0]}</button>`).join('');
+document.querySelectorAll('#nesneler button').forEach((b, i) => b.onclick = () => { nes = i; $('tah').value = ''; olcSifir(); });
+$('kendi').oninput = olcSifir;
+$('olc').onclick = () => {
+  cancelAnimationFrame(anim); const t0 = performance.now(), cm = boyCm(), t = Math.round(+$('tah').value);
+  const bit = () => { olculdu = true; const m = Math.floor(cm / 100), d = Math.floor(cm % 100 / 10), c = cm % 10, f = Math.abs(t - cm);
+    $('olcB').innerHTML = birimKart(cm * 10, [['m', 'm'], ['dm', 'd'], ['cm', 'c'], ['mm', 'i']]);
+    $('olcAyir').innerHTML = `${yaz(cm * 10, 'm')} m = <span class="m">${m} m</span> + <span class="d">${d} dm</span> + <span class="c">${c} cm</span>`;
+    $('olcMsg').className = 'msg' + (t > 0 && f <= 10 ? ' ok' : '');
+    $('olcMsg').textContent = t > 0 ? (f === 0 ? 'Tahmininiz tam tuttu!' : `Tahmininiz ${t} cm, ölçüm ${cm} cm. Fark ${f} cm.`) : `Ölçüm: ${cm} cm`; };
+  const adim = z => { const k = AZ.matches ? 1 : Math.min(1, (z - t0) / 1100); olcCiz(k); k < 1 ? anim = requestAnimationFrame(adim) : bit(); };
+  anim = requestAnimationFrame(adim);
+};
+
+/* ---------- 2. virgülü kaydır ---------- */
+const ORNEK = [['1,44', 'm', 'Tahta'], ['152', 'cm', 'Boy'], ['3200', 'mm', 'Oda'], ['250', 'dm', 'Havuz'], ['42', 'km', 'Maraton']];
+let uz = 1440, bas0 = 'm', sec = 'm';
+/* "1,44" + "m" → 1440 mm; milimetreden küçük basamak ya da çok büyük sayı kabul edilmez */
+const oku = (t, k) => { const e = String(t).trim().replace('.', ',').match(/^(\d{1,9})(?:,(\d{1,6}))?$/); if (!e) return null;
+  const kus = (e[2] || '').replace(/0+$/, ''), u = us(k); if (kus.length > u) return null;
+  const mm = Number(e[1] + kus.padEnd(u, '0')); return mm > 0 && mm < 1e9 ? mm : null; };
+function basCiz(odak){
+  const u = us(sec), t = String(uz).padStart(7, '0'), km = t.slice(0, -6), rk = [km, ...t.slice(-6)];
+  let basla = rk.findIndex(r => +r > 0); basla = Math.min(basla, 6 - u);
+  let son = 6; while (son > 6 - u && !+rk[son]) son--;
+  $('bas').innerHTML = BR.map(([k, ad], i) => { const etkin = i >= basla && i <= son;
+    return `<button type="button" data-k="${k}" aria-pressed="${k === sec}" aria-label="${ad}: ${yaz(uz, k)} ${k}"><span class="bas-ad">${ad}</span><span class="bas-kis">${k}</span><span class="rakam${etkin ? '' : ' sol'}">${rk[i]}</span>${k === sec && son > i ? '<span class="virgul">,</span>' : ''}</button>`; }).join('');
+  $('esit').innerHTML = sec === bas0 ? `${yaz(uz, sec)} ${sec}` : `${yaz(uz, bas0)} ${bas0} = <span class="m">${yaz(uz, sec)} ${sec}</span>`;
+  const f = us(bas0) - u, n = Math.abs(f);
+  $('yol').textContent = !f ? 'Başka bir birime dokunun.' : `${bas0} → ${sec}: ${n} basamak ${f > 0 ? 'aşağı' : 'yukarı'}, sayı ${Array(n).fill('10').join(' × ')}${n > 1 ? ' = ' + binlik(String(10 ** n)) : ''} ile ${f > 0 ? 'çarpılır' : 'bölünür'}.`;
+  $('yuk').disabled = sec === 'km'; $('asa').disabled = sec === 'mm'; $('yuk').style.opacity = sec === 'km' ? .4 : ''; $('asa').style.opacity = sec === 'mm' ? .4 : '';
+  document.querySelectorAll('#ornekler button').forEach((b, i) => b.setAttribute('aria-pressed', oku(ORNEK[i][0], ORNEK[i][1]) === uz && ORNEK[i][1] === bas0));
+  if (odak) $('bas').querySelector('[aria-pressed=true]').focus();
+}
+$('ornekler').innerHTML = ORNEK.map(o => `<button type="button">${o[2]}: ${o[0]} ${o[1]}</button>`).join('');
+$('degB').innerHTML = BR.map(b => `<option>${b[0]}</option>`).join('');
+const yerlestir = () => { const mm = oku($('deg').value, $('degB').value);
+  if (mm == null){ $('esit').textContent = 'Bu sayı tabloya sığmıyor.'; $('yol').textContent = 'Virgüllü ya da tam bir sayı yazın; en küçük basamak milimetre olabilir.'; return; }
+  uz = mm; bas0 = sec = $('degB').value; basCiz(); };
+document.querySelectorAll('#ornekler button').forEach((b, i) => b.onclick = () => { $('deg').value = ORNEK[i][0]; $('degB').value = ORNEK[i][1]; yerlestir(); });
+$('degK').onclick = yerlestir; $('deg').onkeydown = e => { if (e.key === 'Enter') yerlestir(); };
+$('bas').onclick = e => { const b = e.target.closest('[data-k]'); if (b){ sec = b.dataset.k; basCiz(true); } };
+const kay = y => { const i = BR.findIndex(b => b[0] === sec) + y; if (BR[i]){ sec = BR[i][0]; basCiz(); } };
+$('yuk').onclick = () => kay(-1); $('asa').onclick = () => kay(1);
+
+/* ---------- 3. hangi birim? ---------- */
+/* ad, yaklaşık uzunluk (mm), kullanışlı birimler */
+const UZUN = [['Pencere camının kalınlığı', 4, ['mm']], ['Bir köprünün uzunluğu', 1500000, ['m', 'km']], ['Bir kalemin boyu', 180, ['cm']], ['Bir otomobilin uzunluğu', 4500, ['m']],
+  ['İki şehir arasındaki uzaklık', 450000000, ['km']], ['Bir su şişesinin yüksekliği', 300, ['cm', 'dm']], ['32 sayfalık bir kitabın kalınlığı', 3, ['mm']], ['Bir odanın eni', 4000, ['m']],
+  ['Akvaryumdaki suyun yüksekliği', 400, ['cm', 'dm']], ['Futbol sahasının çevresi', 346000, ['m']]];
+const RAF = ['mm', 'cm', 'dm', 'm', 'km'];
+let un = 0, bakilan = new Set(), son3 = '';
+function rafCiz(){ const [ad, mm] = UZUN[un]; $('nAd').textContent = ad;
+  $('raf').innerHTML = RAF.map(k => `<button type="button" data-k="${k}" aria-pressed="${k === son3}"><span class="kis">${k}</span><span class="deger">${bakilan.has(k) ? yaz(mm, k) : '…'}</span><span class="ad">${BR.find(b => b[0] === k)[1]}</span></button>`).join(''); }
+$('raf').onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; const k = b.dataset.k, [, mm, uy] = UZUN[un]; son3 = k; bakilan.add(k); rafCiz();
+  const iyi = uy.includes(k), v = `Yaklaşık ${yaz(mm, k)} ${k}.`, m = $('rafMsg'); m.className = 'msg' + (iyi ? ' ok' : '');
+  m.textContent = iyi ? `${v} Söylemesi ve gözde canlandırması kolay, bu birim kullanışlı.${uy.length > 1 ? ' ' + uy.filter(x => x !== k).join(', ') + ' de uygun olabilir.' : ''}`
+    : us(k) < Math.min(...uy.map(us)) ? `${v} Doğru ama sayı büyüdü. Daha büyük bir birimle söylemek daha kolay olabilir mi?` : `${v} Doğru ama sayı küçüldü. Daha küçük bir birimle söylemek daha kolay olabilir mi?`;
+  $('raf').querySelector(`[data-k="${k}"]`).focus(); };
+$('nSon').onclick = () => { un = (un + 1) % UZUN.length; bakilan = new Set(); son3 = ''; $('rafMsg').textContent = ''; rafCiz(); };
+
+/* ---------- 4. sınıf zinciri ---------- */
+let boylar = [];
+const ISARET = [[10000, '1 dam'], [100000, '1 hm'], [1000000, '1 km']];
+function zCiz(){
+  const mm = boylar.reduce((a, b) => a + b * 10, 0), hedef = ISARET.find(i => mm < i[0]) || ISARET[2], tam = Math.max(hedef[0], mm), X = v => 30 + v / tam * 940;
+  let s = `<path d="M30 100H970" stroke="#e3e6f3" stroke-width="16" stroke-linecap="round"/>`, top = 0;
+  boylar.forEach((b, i) => { const a = top; top += b * 10; s += `<rect x="${X(a)}" y="70" width="${Math.max(.6, X(top) - X(a) - (boylar.length < 60 ? 2 : 0))}" height="38" rx="${boylar.length < 40 ? 6 : 1}" fill="${['#2346d8', '#12a4a8', '#ff6b4a', '#ffd23f'][i % 4]}"/>`; });
+  for (let i = 0; i <= 10; i++) s += `<path d="M${30 + i * 94} 118v${i % 5 ? 10 : 18}" stroke="#141a3a" stroke-width="${i % 5 ? 2 : 3}"/>`;
+  s += `<text x="30" y="160" font-size="20" text-anchor="middle">0</text>` + (mm <= hedef[0] ? `<text x="985" y="160" font-size="22" text-anchor="end" fill="#b4371a">${hedef[1]} = ${yaz(hedef[0], 'm')} m</text>` : '')
+    + (mm ? `<text x="${Math.min(880, Math.max(70, X(mm)))}" y="52" font-size="26" text-anchor="middle" fill="#2346d8">${yaz(mm, 'm')} m</text>` : '');
+  $('zSvg').innerHTML = s;
+  $('zL').innerHTML = boylar.length > 24 ? `<b>${boylar.length} öğrenci eklendi</b>` : boylar.map((b, i) => `<button type="button" data-i="${i}" aria-label="${b} santimetreyi çıkar">${b} ✕</button>`).join('');
+  $('zB').innerHTML = birimKart(mm || null, [['cm', 'c'], ['m', 'm'], ['dam', 'd'], ['hm', 'i']]);
+  const kal = hedef[0] - mm;
+  $('zMsg').textContent = !mm ? '' : kal > 0 ? `${boylar.length} öğrenci: ${yaz(mm, 'm')} m. ${hedef[1]} için ${yaz(kal, 'm')} m daha gerekiyor.` : `${boylar.length} öğrenci: ${yaz(mm, 'm')} m.`;
+}
+$('zF').onsubmit = e => { e.preventDefault(); const v = Math.round(+$('boy').value); $('boy').focus();
+  if (!(v >= 80 && v <= 220)){ $('zMsg').textContent = '80 ile 220 cm arasında bir boy yazın.'; return; }
+  if (boylar.length < 1000) boylar.push(v); $('boy').value = ''; zCiz(); };
+$('zOr').onclick = () => { if (boylar.length < 990) for (let i = 0; i < 10; i++) boylar.push(138 + Math.floor(Math.random() * 25)); zCiz(); };
+$('zSil').onclick = () => { boylar = []; zCiz(); };
+$('zL').onclick = e => { const b = e.target.closest('[data-i]'); if (b){ boylar.splice(+b.dataset.i, 1); zCiz(); } };
+
+sekme(0); olcSifir(); $('deg').value = '1,44'; $('degB').value = 'm'; basCiz(); rafCiz(); zCiz();
+}
+</script><script src="sigdir.js?v=3"></script>
+<script>Sigdir(() => document.querySelector('.wrap'), () => innerHeight);</script>
+</body></html>

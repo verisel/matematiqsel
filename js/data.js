@@ -117,6 +117,7 @@ window.HAZIR_ETKINLIK = [
   /* etkinlikler */
   {tur: "etkinlik", siniflar: [5], tema: "Sayılar ve Nicelikler", anahtar: ["kesirlerin karşılaştır", "denk kesir"], ad: "Kesir duvarı", link: "etkinlikler/kesir-duvari.html"},
   {tur: "etkinlik", siniflar: [6], tema: "Sayılar ve Nicelikler", anahtar: ["ondalık"], ad: "Kurdele atölyesi: ondalık sayıya bölme", link: "etkinlikler/6-kurdele-bolme.html"},
+  {tur: "etkinlik", siniflar: [6], tema: "Sayılar ve Nicelikler", anahtar: ["uzunluk ölçme"], ad: "Uzunluk atölyesi: tahmin et, ölç, birim değiştir", link: "etkinlikler/6-uzunluk-atolyesi.html"},
   {tur: "etkinlik", siniflar: [7], tema: "Sayılar ve Nicelikler", anahtar: ["tam sayı"], ad: "Sayı doğrusunda tam sayılar", link: "etkinlikler/tam-sayi-dogrusu.html"},
   {tur: "etkinlik", siniflar: [7], tema: "Cebirsel Düşünme", anahtar: ["denklem"], ad: "Denklem terazisi", link: "etkinlikler/denklem-terazisi.html"},
   {tur: "etkinlik", siniflar: [8], tema: "Cebirsel Düşünme", anahtar: ["doğrusal ilişki", "doğrusal fonksiyonların grafik"], ad: "Doğrusal ilişkiler: eğim ve kayma", link: "etkinlikler/dogrusal-iliski.html"},
