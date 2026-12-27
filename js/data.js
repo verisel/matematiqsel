@@ -121,5 +121,7 @@ window.HAZIR_ETKINLIK = [
   {tur: "etkinlik", siniflar: [6], tema: "Sayılar ve Nicelikler", anahtar: ["uzunluk ölçme"], ad: "Uzunluk merdiveni: birimler arasında in, çık", link: "etkinlikler/6-uzunluk-merdiveni.html"},
   {tur: "etkinlik", siniflar: [7], tema: "Sayılar ve Nicelikler", anahtar: ["tam sayı"], ad: "Sayı doğrusunda tam sayılar", link: "etkinlikler/tam-sayi-dogrusu.html"},
   {tur: "etkinlik", siniflar: [7], tema: "Cebirsel Düşünme", anahtar: ["denklem"], ad: "Denklem terazisi", link: "etkinlikler/denklem-terazisi.html"},
+  {tur: "etkinlik", siniflar: [8], tema: "Cebirsel Düşünme", anahtar: ["doğrusal ilişkiden"], ad: "Denklem atölyesi: doğrusal denklemlere giriş", link: "etkinlikler/8-denklem-atolyesi.html"},
+  {tur: "etkinlik", siniflar: [8], tema: "Doğrusal Denklem", anahtar: ["bilinmeyenli denklem"], ad: "Denklem atölyesi: doğrusal denklemlere giriş", link: "etkinlikler/8-denklem-atolyesi.html"},
   {tur: "etkinlik", siniflar: [8], tema: "Cebirsel Düşünme", anahtar: ["doğrusal ilişki", "doğrusal fonksiyonların grafik"], ad: "Doğrusal ilişkiler: eğim ve kayma", link: "etkinlikler/dogrusal-iliski.html"},
 ];

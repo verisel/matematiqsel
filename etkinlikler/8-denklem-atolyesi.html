@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Denklem atölyesi</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="etkinlik.css?v=3">
+<style>
+[hidden]{display:none!important}
+.ust{display:flex;flex-wrap:wrap;gap:0.5rem 1.5rem;align-items:center;justify-content:space-between;margin-bottom:0.5rem}
+.ust h1{margin:0}
+.sek{display:flex;flex-wrap:wrap;gap:0.375rem}
+.sek button{background:var(--tint);color:var(--ink)}
+.sek button[aria-selected=true]{background:var(--ink);color:#fff}
+.lead{margin-bottom:0.75rem}
+.row{min-height:3rem;margin:0.5rem 0}
+.sag{margin-left:auto}
+.secim{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+.secim[aria-pressed=true]{background:var(--sun);box-shadow:inset 0 0 0 2px var(--ink)}
+.secim.d{background:#d9f5e6;box-shadow:inset 0 0 0 3px #0f7a4f}
+.secim.y{background:#ffe3dc;box-shadow:inset 0 0 0 3px #c2331a}
+.msg{margin:0.5rem 0}
+.kr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.05;font-size:.78em;margin:0 .12em}
+.kr i{font-style:normal;padding:0 .2em}.kr i+i{border-top:.09em solid}
+.m{color:var(--blue)}
+/* 1 */
+.sonuc{display:grid;grid-template-columns:repeat(10,1fr);gap:0.5rem}
+.sonuc button{font-size:1.5rem;padding:0.5rem 0}
+.zincir{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0.5rem 0.875rem;margin:0.875rem 0}
+.zincir b{background:var(--tint);border-radius:1rem;padding:0.5rem 1.25rem;font:800 2.25rem/1.2 "Baloo 2"}
+.zincir b.v{background:var(--sun)}
+.zincir span{font-weight:800;font-size:1.375rem;color:#0f7a4f}.zincir.ters span{color:#c2331a}
+/* 2 */
+.iki{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:1.25rem;align-items:start}
+.terazi{position:relative;height:15rem;margin-top:0.25rem}
+.kol{position:absolute;left:4%;right:4%;top:8.25rem;height:0.625rem;border-radius:1rem;background:var(--ink);transition:transform .5s}
+.kefe{position:absolute;bottom:1.25rem;width:44%;text-align:center}
+.kefe:first-child{left:0}.kefe:last-child{right:0}
+.kefe b{display:flex;align-items:center;justify-content:center;white-space:nowrap;min-height:5.5rem;padding:0.25rem 0.75rem;border-radius:1.125rem;background:var(--blue);color:#fff;font:800 2.75rem/1.1 "Baloo 2"}
+.kefe:last-child b{background:var(--teal);color:#06262b}
+.kefe::after{content:"";display:block;height:0.5rem;margin-top:0.375rem;border-radius:1rem;background:var(--ink)}
+.ayak{position:absolute;left:50%;top:8.5rem;transform:translateX(-50%);border:3.25rem solid transparent;border-top:0;border-bottom:6rem solid var(--soft)}
+.isl button{font-size:1.5rem;min-width:5.5rem}
+.log{background:var(--tint);border-radius:1rem;padding:0.75rem 1.125rem;font-weight:800;font-size:1.375rem;min-height:18rem}
+.log h2,.dog h2{font:800 1.25rem/1.2 "Baloo 2";margin:0 0 0.5rem}
+.log p{margin:0;display:flex;justify-content:space-between;align-items:center;gap:1rem;min-height:2.5rem}
+.log small{color:var(--soft);font-size:1.0625rem;white-space:nowrap}
+/* 3 */
+.cift{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25rem;min-height:18rem}
+.cift h2{font:800 1.25rem/1.2 "Baloo 2";margin:0 0 0.5rem}
+.sat{display:grid;gap:0.5rem}
+.sat button,.sat p{margin:0;min-height:3.75rem;padding:0.375rem 1.25rem;border-radius:0.875rem;text-align:left;font-size:1.625rem;font-weight:800;display:flex;align-items:center}
+.sat p{background:#d9f5e6}
+.sat button:disabled{cursor:default;color:var(--ink)}
+/* 4 */
+.prob{font-weight:800;font-size:1.625rem;line-height:1.35;margin:0.5rem 0 0.75rem}
+.uc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0.625rem}
+.uc.dort{grid-template-columns:repeat(4,minmax(0,1fr))}
+.uc button{font-size:1.625rem;min-height:4.25rem}
+.adm{font-weight:800;color:var(--soft);margin:0.75rem 0 0.375rem}
+#p3{min-height:20rem}
+@media(max-width:700px){.iki,.cift,.uc{grid-template-columns:minmax(0,1fr)}.uc.dort{grid-template-columns:1fr 1fr}.sonuc{grid-template-columns:repeat(5,1fr)}.kefe b{font-size:1.625rem}.log{min-height:0}.sag{margin-left:0}}
+</style></head>
+<body><div class="wrap">
+<div class="ust"><h1>Denklem atölyesi</h1>
+  <div class="sek" role="tablist" aria-label="Bölümler">
+    <button role="tab" id="t0" aria-controls="p0">1. Sayı oyunu</button>
+    <button role="tab" id="t1" aria-controls="p1">2. Terazide çöz</button>
+    <button role="tab" id="t2" aria-controls="p2">3. Hata avı</button>
+    <button role="tab" id="t3" aria-controls="p3">4. Denklem kur</button>
+  </div></div>
+<p class="lead" id="lead"></p>
+
+<div id="p0" role="tabpanel" aria-labelledby="t0">
+  <div class="row"><span class="big" id="kural"></span><button class="alt sag" id="yeniKural">Yeni kural</button></div>
+  <div class="sonuc" id="sonuc" role="group" aria-label="Bulduğunuz sonuç"></div>
+  <p class="msg" id="m0" role="status"></p>
+  <div id="nasil"></div>
+</div>
+
+<div id="p1" role="tabpanel" aria-labelledby="t1">
+  <div class="row"><span id="tipler" class="row" style="margin:0" role="group" aria-label="Denklem türü"></span><button class="alt sag" id="yeniDenk">Yeni denklem</button></div>
+  <div class="iki"><div>
+    <div class="terazi" role="img" id="terazi"><div class="ayak"></div><div class="kol" id="kol"><div class="kefe"><b id="sol"></b></div><div class="kefe"><b id="sagk"></b></div></div></div>
+    <div class="row" role="group" aria-label="Nereye uygulansın"><button class="secim" id="ikiT" aria-pressed="true">İki tarafa uygula</button><button class="secim" id="tekT" aria-pressed="false">Yalnız sola uygula</button><button class="alt sag" id="geri">↶ Geri al</button></div>
+    <div class="row isl" id="isl" role="group" aria-label="İşlem seç"></div>
+  </div><div class="log" id="log" aria-live="polite"></div></div>
+  <p class="msg" id="m1" role="status"></p>
+</div>
+
+<div id="p2" role="tabpanel" aria-labelledby="t2">
+  <div class="cift"><div><h2 id="kim"></h2><div class="sat" id="hatali"></div></div><div><h2 id="dogB" hidden>Doğru çözüm</h2><div class="sat" id="dogru"></div></div></div>
+  <div class="row"><p class="msg" id="m2" role="status" style="flex:1"></p><button class="alt" id="yeniHata">Yeni çözüm →</button></div>
+</div>
+
+<div id="p3" role="tabpanel" aria-labelledby="t3">
+  <p class="prob" id="prob"></p>
+  <p class="adm">Bu durumu hangi denklem anlatır?</p><div class="uc" id="denkS"></div>
+  <div id="ikinci" hidden><p class="adm" id="neB"></p><div class="uc dort" id="cevS"></div></div>
+  <div class="row"><p class="msg" id="m3" role="status" style="flex:1"></p><button class="alt" id="terazide" hidden>Terazide çöz</button><button class="alt" id="yeniProb">Yeni problem →</button></div>
+</div>
+<div class="ask" id="ask"></div>
+</div>
+<script>
+{
+const $ = id => document.getElementById(id);
+const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1)), sec = d => d[ri(0, d.length - 1)];
+const karistir = d => { d = d.slice(); for (let i = d.length - 1; i > 0; i--){ const j = ri(0, i); [d[i], d[j]] = [d[j], d[i]]; } return d; };
+/* ---------- kesir ---------- */
+const eb = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a || 1; };
+const F = (n, d = 1) => { if (d < 0){ n = -n; d = -d; } const g = eb(n, d); return {n: n / g || 0, d: d / g}; };
+const top = (a, b) => F(a.n * b.d + b.n * a.d, a.d * b.d), carp = (a, b) => F(a.n * b.n, a.d * b.d);
+const eksi = a => F(-a.n, a.d), ters = a => F(a.d, a.n), bir = a => a.n === a.d, S0 = F(0), S1 = F(1);
+const kr = (a, b) => `<span class="kr"><i>${a}</i><i>${b}</i></span>`;
+const say = a => (a.n < 0 ? '−' : '') + (a.d === 1 ? Math.abs(a.n) : kr(Math.abs(a.n), a.d));
+/* ---------- taraf: m · (x·X + c) ---------- */
+const T = (x, c, m = S1) => ({x, c, m});
+const xli = a => { const n = Math.abs(a.n), e = a.n < 0 ? '−' : ''; return e + (a.d === 1 ? (n === 1 ? '' : n) + 'x' : n === 1 ? kr('x', a.d) : kr(n, a.d) + 'x'); };
+const ic = t => !t.x.n ? say(t.c) : xli(t.x) + (t.c.n ? (t.c.n < 0 ? ' − ' : ' + ') + say(F(Math.abs(t.c.n), t.c.d)) : '');
+const yaz = t => bir(t.m) ? ic(t) : t.m.n === 1 ? kr(ic(t), t.m.d) : `${say(t.m)}(${ic(t)})`;
+const ac = t => T(carp(t.x, t.m), carp(t.c, t.m)), deger = (t, x) => carp(t.m, top(carp(t.x, x), t.c));
+const denk = (l, r) => `${yaz(l)} = ${yaz(r)}`;
+const coz = (l, r) => { const a = ac(l), b = ac(r); return carp(top(b.c, eksi(a.c)), ters(top(a.x, eksi(b.x)))); };
+/* işlem: {t:'+'|'*'|'ac', x:x'li mi, v} */
+const uygula = (t, o) => { if (o.t === 'ac') return ac(t);
+  if (o.t === '*') return bir(t.m) ? T(carp(t.x, o.v), carp(t.c, o.v)) : T(t.x, t.c, carp(t.m, o.v));
+  const a = ac(t); return o.x ? T(top(a.x, o.v), a.c) : T(a.x, top(a.c, o.v)); };
+const isAd = o => o.t === 'ac' ? 'Parantezi aç' : o.t === '*' ? (o.v.n === 1 && o.v.d > 1 ? `÷ ${o.v.d}` : `× ${o.v.n < 0 ? `(${say(o.v)})` : say(o.v)}`)
+  : (o.v.n < 0 ? '− ' : '+ ') + (o.x ? xli(F(Math.abs(o.v.n), o.v.d)) : say(F(Math.abs(o.v.n), o.v.d)));
+
+/* ---------- 1. sayı oyunu ---------- */
+let kA = 2, kB = 6;
+function kuralYaz(){
+  $('kural').innerHTML = `Bir sayı tut → <span class="m">${kA} ile çarp</span> → <span class="m">${kB} ekle</span>`;
+  $('sonuc').innerHTML = Array.from({length: 20}, (_, i) => `<button class="secim" data-x="${i + 1}" aria-pressed="false">${kA * (i + 1) + kB}</button>`).join('');
+  $('m0').textContent = 'Bulduğunuz sonuca dokunun, tuttuğunuz sayıyı söyleyeyim.'; $('m0').className = 'msg'; $('nasil').innerHTML = ''; }
+$('sonuc').onclick = e => { const b = e.target.closest('button'); if (!b) return; const x = +b.dataset.x;
+  $('sonuc').querySelectorAll('button').forEach(k => k.setAttribute('aria-pressed', k === b));
+  $('m0').innerHTML = `Tuttuğunuz sayı ${x}!`; $('m0').className = 'msg ok';
+  $('nasil').innerHTML = '<div class="row"><button id="acikla">Nasıl buldum?</button></div>';
+  $('acikla').onclick = () => { const s = kA * x + kB;
+    $('nasil').innerHTML = `<div class="zincir"><b class="v">x</b><span>× ${kA} →</span><b>${xli(F(kA))}</b><span>+ ${kB} →</span><b>${kA}x + ${kB} = ${s}</b></div>
+      <div class="zincir ters"><b class="v">x = ${x}</b><span>← ÷ ${kA}</span><b>${kA}x = ${s - kB}</b><span>← − ${kB}</span><b>${s}</b></div>`; }; };
+$('yeniKural').onclick = () => { const a = kA, b = kB; do { kA = ri(2, 6); kB = ri(1, 12); } while (kA === a && kB === b); kuralYaz(); };
+
+/* ---------- 2. terazi ---------- */
+const TIP = [
+  ['Tam sayılı', () => [T(F(3), F(7)), T(S0, F(22))], () => { const a = ri(2, 9), x = ri(2, 9), b = ri(1, 12) * sec([1, -1]); return [T(F(a), F(b)), T(S0, F(a * x + b))]; }],
+  ['Paydalı', () => [T(F(1, 4), F(-2)), T(S0, F(3))], () => { const a = ri(2, 6), k = ri(2, 9), b = ri(1, 9) * sec([1, -1]); return [T(F(1, a), F(b)), T(S0, F(k + b))]; }],
+  ['Kesir katsayılı', () => [T(F(2, 3), F(5)), T(S0, F(11))], () => { const [p, q] = sec([[2, 3], [3, 2], [3, 4], [4, 5], [5, 2], [2, 5]]), k = ri(1, 6), b = ri(1, 9) * sec([1, -1]); return [T(F(p, q), F(b)), T(S0, F(p * k + b))]; }],
+  ['Parantezli', () => [T(S1, F(-3), F(4)), T(F(2), F(6))], () => { let a, b, c, x, d; do { a = ri(3, 6); c = ri(2, a - 1); b = ri(1, 5) * sec([1, -1]); x = ri(2, 9); d = a * (x + b) - c * x; } while (!d || Math.abs(d) > 30); return [T(S1, F(b), F(a)), T(F(c), F(d))]; }]];
+let tip = 0, L, R, ilk, X, gecmis = [], tek = false, kilit = 0;
+$('tipler').innerHTML = TIP.map((t, i) => `<button class="secim" data-t="${i}">${t[0]}</button>`).join('');
+const basla = d => { clearTimeout(kilit); kilit = 0; [L, R] = d; ilk = d; X = coz(L, R); gecmis = []; tekSec(false); $('m1').textContent = ''; ciz(); };
+const tipSec = (i, d) => { tip = i; $('tipler').querySelectorAll('button').forEach((b, k) => b.setAttribute('aria-pressed', k === i)); basla(d); };
+$('tipler').onclick = e => { const b = e.target.closest('button'); if (b) tipSec(+b.dataset.t, TIP[+b.dataset.t][1]()); };
+$('yeniDenk').onclick = () => tipSec(Math.max(tip, 0), TIP[Math.max(tip, 0)][2]());
+const tekSec = v => { tek = v; $('ikiT').setAttribute('aria-pressed', !v); $('tekT').setAttribute('aria-pressed', v); };
+$('ikiT').onclick = () => tekSec(false); $('tekT').onclick = () => tekSec(true);
+const yalniz = (a, b) => bir(a.m) && bir(b.m) && bir(a.x) && !a.c.n && !b.x.n, cozuldu = () => yalniz(L, R) || yalniz(R, L);
+function islemler(){
+  const o = [], ek = (t, v, x) => { const k = {t, v, x}; if (!o.some(e => isAd(e) === isAd(k))) o.push(k); };
+  const par = [L, R].filter(t => !bir(t.m));
+  if (par.length){ ek('ac'); par.forEach(t => { ek('*', ters(t.m)); const ce = F(Math.abs(t.c.n), t.c.d); if (t.c.n) ek('+', t.c.n < 0 ? ce : eksi(ce)); }); }
+  else {
+    [L, R].forEach(t => { if (t.x.n && t.c.n){ ek('+', eksi(t.c)); ek('+', t.c); } });
+    if (L.x.n && R.x.n){ ek('+', eksi(R.x), true); ek('+', eksi(L.x), true); }
+    [L, R].forEach(t => { if (!t.x.n) return; if (t.x.d > 1) ek('*', F(t.x.d)); if (Math.abs(t.x.n) > 1) ek('*', F(1, Math.abs(t.x.n))); else if (t.x.n === -1) ek('*', F(-1)); if (t.x.d > 1 && Math.abs(t.x.n) > 1) ek('*', ters(t.x)); });
+  }
+  const sira = k => k.t === 'ac' ? 0 : k.t === '+' ? (k.x ? 200 : 100) + (k.v.n < 0 ? 0 : 1) + Math.abs(k.v.n / k.v.d) / 1e4 : 300 + Math.abs(k.v.n / k.v.d) / 1e4;
+  return o.sort((a, b) => sira(a) - sira(b)); }
+let isl = [];
+function ciz(){
+  $('sol').innerHTML = yaz(L); $('sagk').innerHTML = yaz(R); $('kol').style.transform = '';
+  $('terazi').setAttribute('aria-label', 'Dengede terazi');
+  const bitti = cozuldu(); isl = bitti ? [] : islemler();
+  $('isl').innerHTML = isl.map((o, i) => `<button data-i="${i}">${isAd(o)}</button>`).join('');
+  $('geri').disabled = !gecmis.length;
+  const son = gecmis.slice(-6), basi = gecmis.length > 6 ? '<p>…</p>' : '';
+  $('log').innerHTML = `<h2>Adımlar</h2><p><span>${denk(...ilk)}</span></p>${basi}${son.map(g => `<p><span>${denk(g.l, g.r)}</span><small>${g.ad}</small></p>`).join('')}`;
+  if (bitti){ const v = say(X); $('m1').className = 'msg ok'; $('m1').innerHTML = `x = ${v}. Sağlama: x yerine ${v} yazınca sol taraf ${say(deger(ilk[0], X))}, sağ taraf ${say(deger(ilk[1], X))}. Eşitlik doğru!`; } }
+$('isl').onclick = e => { const b = e.target.closest('button'); if (!b || kilit) return; const o = isl[+b.dataset.i];
+  if (tek && o.t !== 'ac'){ const y = uygula(L, o), f = top(deger(y, X), eksi(deger(L, X)));
+    if (!f.n){ $('m1').className = 'msg'; $('m1').textContent = 'Bu kez denge bozulmadı, çünkü sol tarafın değeri 0.'; return; }
+    $('sol').innerHTML = yaz(y); $('kol').style.transform = `rotate(${f.n > 0 ? -5 : 5}deg)`; $('terazi').setAttribute('aria-label', 'Terazi eğik');
+    $('m1').className = 'msg no'; $('m1').textContent = `Denge bozuldu: sol taraf ${f.n > 0 ? 'ağırlaştı' : 'hafifledi'}. Aynı işlemi iki tarafa da uygulamalıyız.`;
+    kilit = setTimeout(() => { kilit = 0; tekSec(false); ciz(); }, 2200); return; }
+  const once = [L, R]; L = uygula(L, o); R = uygula(R, o); gecmis.push({l: L, r: R, ad: o.t === 'ac' ? 'parantez açıldı' : 'iki taraf ' + isAd(o), once});
+  $('m1').className = 'msg'; $('m1').textContent = cozuldu() ? '' : gecmis.length > 5 ? 'Denge korunuyor ama yol uzadı. Geri alıp x’i yalnız bırakan işlemi arayın.' : 'Denge korunuyor. x yalnız kaldı mı?'; ciz(); };
+$('geri').onclick = () => { if (kilit || !gecmis.length) return; [L, R] = gecmis.pop().once; $('m1').textContent = ''; ciz(); };
+
+/* ---------- 3. hata avı ---------- */
+const X1 = (a, b = 0) => T(F(a), F(b)), C = a => T(S0, F(a));
+const HATA = [
+  (n) => { let a = 2, b = 9, x = 3; if (n){ a = ri(2, 6); b = (a % 2 ? a : a / 2) * ri(1, 4); x = ri(2, 9); } const c = a * x + b;
+    return {y: 1, s: [[X1(a, b), C(c)], [X1(a), C(c + b)], [X1(1), C((c + b) / a)]], d: [[X1(a, b), C(c)], [X1(a), C(c - b)], [X1(1), C(x)]],
+      n: `Soldaki + ${b} terimini yok etmek için iki taraftan da ${b} çıkarılmalıydı.`}; },
+  () => { const a = ri(2, 5), b = ri(2, 9), k = ri(2, 8), c = k + b; return {y: 1, s: [[T(F(1, a), F(b)), C(c)], [X1(1, b), C(a * c)], [X1(1), C(a * c - b)]], d: [[T(F(1, a), F(b)), C(c)], [T(F(1, a), S0), C(k)], [X1(1), C(a * k)]],
+      n: `İki taraf ${a} ile çarpılırken + ${b} terimi de ${a} ile çarpılmalıydı. Önce ${b} çıkarmak daha kolay.`}; },
+  () => { const a = ri(2, 5), b = a * ri(1, 2), k = ri(1, 6), c = a * k; return {y: 1, s: [[T(S1, F(-b), F(a)), C(c)], [X1(a, -b), C(c)], [X1(a), C(c + b)], [X1(1), C((c + b) / a)]], d: [[T(S1, F(-b), F(a)), C(c)], [X1(a, -a * b), C(c)], [X1(a), C(c + a * b)], [X1(1), C(k + b)]],
+      n: `Parantez açılırken ${a}, parantezin içindeki iki terimle de çarpılmalıydı: ${a} · ${b} = ${a * b}.`}; },
+  () => { const a = ri(3, 7), b = ri(1, 9), x = ri(3, 9); return {y: 2, s: [[X1(a, b), C(a * x + b)], [X1(a), C(a * x)], [X1(1), C(a * x - a)]], d: [[X1(a, b), C(a * x + b)], [X1(a), C(a * x)], [X1(1), C(x)]],
+      n: `${a}x, ${a} ile x’in çarpımıdır. x’i yalnız bırakmak için ${a} çıkarılmaz, iki taraf ${a} sayısına bölünür.`}; }];
+let h, hTur = 0, hBitti;
+function hataKur(i, n){ hTur = i; h = HATA[i](n); hBitti = false; const ad = n ? sec(['Kerem', 'Defne', 'Emir', 'Zehra', 'Mert', 'Ada']) : 'Kerem';
+  $('kim').textContent = `${ad} böyle çözmüş`; $('dogB').hidden = true; $('dogru').innerHTML = '';
+  $('hatali').innerHTML = h.s.map((d, k) => `<button class="secim" data-k="${k}" ${k ? '' : 'disabled'}>${denk(...d)}</button>`).join('');
+  $('m2').className = 'msg'; $('m2').textContent = 'Hata ilk hangi satırda yapılmış? O satıra dokunun.'; }
+$('hatali').onclick = e => { const b = e.target.closest('button'); if (!b || hBitti || b.disabled) return; const k = +b.dataset.k;
+  if (k !== h.y){ $('m2').className = 'msg no'; $('m2').textContent = k < h.y ? 'Bu satır doğru. Bir sonraki adıma bakın.' : 'Sonuç yanlış ama bu satır bir öncekinden doğru elde edilmiş. Hata daha yukarıda.'; return; }
+  hBitti = true; b.classList.add('y'); $('dogB').hidden = false; $('dogru').innerHTML = h.d.map(d => `<p>${denk(...d)}</p>`).join('');
+  $('m2').className = 'msg ok'; $('m2').textContent = 'Hatayı buldunuz! ' + h.n; };
+$('yeniHata').onclick = () => { let i; do i = ri(0, 3); while (i === hTur); hataKur(i, 1); };
+
+/* ---------- 4. denklem kur ---------- */
+const PROB = [
+  n => { const a = n ? ri(2, 6) : 3, b = n ? 5 * ri(3, 9) : 20, x = n ? 5 * ri(5, 14) : 50, c = a * x + b;
+    return {p: `Zeynep ${a} defter ve ${b} TL’lik bir kalem alıp toplam ${c} TL ödüyor. Bir defterin fiyatı x TL’dir.`, q: 'Bir defter kaç TL’dir?', br: ' TL', x, e: [[X1(a, b), C(c)], [T(S1, F(b), F(a)), C(c)], [X1(a, -b), C(c)]], z: [(c + b) / a, c - b]}; },
+  n => { const a = n ? ri(2, 5) : 4, b = n ? ri(2, 9) : 5, x = n ? ri(9, 15) : 12, c = a * x - b;
+    return {p: `Elif’in yaşının ${a} katının ${b} eksiği ${c} ediyor. Elif’in yaşı x’tir.`, q: 'Elif kaç yaşındadır?', br: '', x, e: [[X1(a, -b), C(c)], [T(S1, F(-b), F(a)), C(c)], [X1(a, b), C(c)]], z: [x + b, x - 3]}; },
+  () => { const b = ri(3, 12), k = ri(b + 2, 25), x = 2 * k - b; return {p: `Bir sayının ${b} fazlasının yarısı ${k} ediyor. Bu sayı x’tir.`, q: 'Bu sayı kaçtır?', br: '', x, e: [[T(S1, F(b), F(1, 2)), C(k)], [T(F(1, 2), F(b)), C(k)], [T(S1, F(b), F(2)), C(k)]], z: [2 * (k - b), 2 * k + b]}; },
+  () => { const a = 5 * ri(4, 8), b = 5 * ri(9, 13), x = ri(4, 12), c = a * x + b; return {p: `Bir taksinin açılış ücreti ${b} TL, her kilometresi ${a} TL’dir. Yolculuk ${c} TL tutuyor ve x kilometre sürüyor.`, q: 'Yolculuk kaç kilometredir?', br: ' km', x, e: [[X1(a, b), C(c)], [X1(b, a), C(c)], [X1(a + b), C(c)]], z: [x + 2, x - 1]}; },
+  () => { const b = ri(2, 8), x = ri(3, 12), c = 4 * x + 2 * b; return {p: `Bir dikdörtgenin uzun kenarı, kısa kenarından ${b} cm fazladır ve çevresi ${c} cm’dir. Kısa kenar x cm’dir.`, q: 'Kısa kenar kaç cm’dir?', br: ' cm', x, e: [[T(F(2), F(b), F(2)), C(c)], [X1(2, b), C(c)], [T(S1, F(b), F(2)), C(c)]], z: [x + b, 2 * x + b]}; }];
+let pr, pTur = 0;
+function probKur(i, n){ pTur = i; pr = PROB[i](n); $('prob').textContent = pr.p; $('neB').textContent = pr.q; $('ikinci').hidden = $('terazide').hidden = true; $('m3').textContent = '';
+  $('denkS').innerHTML = karistir(pr.e.map((d, k) => `<button class="secim" data-k="${k}">${denk(...d)}</button>`)).join('');
+  const c = [pr.x]; [...pr.z, pr.x + 1, pr.x + 4, pr.x + 6].forEach(v => { if (c.length < 4 && v > 0 && Number.isInteger(v) && !c.includes(v)) c.push(v); });
+  $('cevS').innerHTML = c.sort((a, b) => a - b).map(v => `<button class="secim" data-v="${v}">${v}${pr.br}</button>`).join(''); }
+const kapat = (id, b) => { $(id).querySelectorAll('button').forEach(k => k.disabled = true); b.classList.add('d'); };
+$('denkS').onclick = e => { const b = e.target.closest('button'); if (!b || b.disabled) return;
+  if (+b.dataset.k){ b.classList.add('y'); $('m3').className = 'msg no'; $('m3').textContent = 'Cümleyi sırayla okuyun: x’e önce hangi işlem uygulanıyor, sonra hangisi?'; return; }
+  kapat('denkS', b); $('ikinci').hidden = $('terazide').hidden = false; $('m3').className = 'msg ok'; $('m3').textContent = 'Denklem doğru. Şimdi çözün.'; };
+$('cevS').onclick = e => { const b = e.target.closest('button'); if (!b || b.disabled) return; const v = +b.dataset.v;
+  if (v !== pr.x){ b.classList.add('y'); const [l, r] = pr.e[0]; $('m3').className = 'msg no'; $('m3').innerHTML = `x = ${v} yazınca sol taraf ${say(deger(l, F(v)))} oluyor, ${say(r.c)} olmalıydı.`; return; }
+  kapat('cevS', b); $('m3').className = 'msg ok'; $('m3').textContent = `Doğru! ${pr.x}${pr.br}`; };
+$('yeniProb').onclick = () => { let i; do i = ri(0, 4); while (i === pTur); probKur(i, 1); };
+$('terazide').onclick = () => { sekme(1); tipSec(-1, pr.e[0]); };
+
+/* ---------- ortak ---------- */
+const LEAD = ['Herkes aklından 1 ile 20 arasında bir sayı tutsun ve kuralı uygulasın.',
+  'Mavi ve yeşil kefe dengede. Bir işlem seçin, x’i tek başına bırakın.',
+  'Çözümde bir hata var. İlk yanlış satırı bulun.',
+  'Problemi okuyun, önce denklemi seçin, sonra çözün.'];
+const ASK = ['Sonucu bilen biri, tutulan sayıyı nasıl bulur? İşlemleri neden sondan başa doğru geri alıyoruz?',
+  'Önce hangi işlemi seçtiniz, neden? Aynı denklem başka bir sırayla da çözülür mü?',
+  'Bulunan x değerini ilk denklemde yerine yazsaydı hatayı kendisi fark eder miydi?',
+  'Yanlış seçenekler hangi cümleyi anlatır? Birini kendi sözlerinizle problem yapın.'];
+function sekme(n){ if (kilit){ clearTimeout(kilit); kilit = 0; tekSec(false); ciz(); }
+  for (let i = 0; i < 4; i++){ $('t' + i).setAttribute('aria-selected', i === n); $('t' + i).tabIndex = i === n ? 0 : -1; $('p' + i).hidden = i !== n; }
+  $('lead').textContent = LEAD[n]; $('ask').textContent = 'Tartışalım: ' + ASK[n]; }
+for (let i = 0; i < 4; i++){ $('t' + i).onclick = () => sekme(i);
+  $('t' + i).onkeydown = e => { const y = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? 3 : 0; if (y){ e.preventDefault(); const n = (i + y) % 4; sekme(n); $('t' + n).focus(); } }; }
+kuralYaz(); tipSec(0, TIP[0][1]()); hataKur(0, 0); probKur(0, 0); sekme(0);
+}
+</script><script src="sigdir.js?v=3"></script>
+<script>Sigdir(() => document.querySelector('.wrap'), () => innerHeight);</script>
+</body></html>
