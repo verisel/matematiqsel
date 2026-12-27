@@ -934,6 +934,20 @@ function oynaticiAc(baslik, pdfMi){
   if (pdfMi) paletKonum();
   $('#pClose').focus();
 }
+/* araç barı sığdırma: yer yetmezse önce Araçlar/Notlar, sonra Mini test/Etkinlikler yazısı gizlenir, en son araçlar ikinci satıra iner */
+function barSigdir(bar){
+  const tasar = () => bar.scrollWidth > bar.clientWidth + 1 || [...bar.querySelectorAll('.ustarac,.eg-kalem,b')].some(e => e.scrollWidth > e.clientWidth + 1 || (e.tagName === 'B' && e.scrollHeight > e.clientHeight + 2));
+  const aracTasar = () => bar.scrollWidth > bar.clientWidth + 1 || [...bar.querySelectorAll('.ustarac,.eg-kalem')].some(e => e.scrollWidth > e.clientWidth + 1);
+  const olc = () => { if (!bar.clientWidth) return;
+    bar.classList.remove('dar1', 'dar2', 'dar3');
+    if (tasar()) bar.classList.add('dar1');
+    if (tasar()) bar.classList.add('dar2');
+    if (aracTasar()) bar.classList.add('dar3'); };
+  new ResizeObserver(olc).observe(bar);
+  new MutationObserver(k => { if (k.some(x => x.target !== bar)) olc(); }).observe(bar, {subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['hidden', 'class']});
+  document.fonts?.ready.then(olc); olc();
+}
+barSigdir(player.querySelector('.bar'));
 /* ---------- etkinlik üstüne kalem: imleç seçiliyken etkinlik kullanılır, kalemle üstüne çizilir ---------- */
 const EG_KALEM = `<div class="eg-kalem" role="toolbar" aria-label="Kalem araçları">
   <button data-ek="imlec" aria-pressed="true" title="İmleç: etkinliği kullan" aria-label="İmleç"><svg viewBox="0 0 24 24"><path d="M6 3l12 9-5.5 1L16 20l-2.5 1-3-6.5L6 18z"/></svg></button>
@@ -1034,6 +1048,7 @@ function etkinlikAc(ad, link){
       <button type="button" data-araclar title="Görsel araçlar">Araçlar</button><button type="button" class="sun" data-egtam>Tam ekran</button><button type="button" data-egkapat>Kapat ✕</button></div>
       <div class="eg-alan"><iframe src="${esc(url)}" title="${esc(ad)}" allow="fullscreen"></iframe><canvas class="eg-ciz" aria-hidden="true"></canvas></div></div>`;
     egKalem = egKalemKur(d.querySelector('#etkGomu'));
+    barSigdir(d.querySelector('.eg-bar'));
     sonDurum({ac: {tur: 'etkinlik', ad, link}});
     return;
   }

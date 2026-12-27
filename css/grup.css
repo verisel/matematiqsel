@@ -1,7 +1,6 @@
 /* Grup yarışması penceresi (js/grup.js) — küçük boy */
 #player .bar .etkd{gap:0.375rem}
 #player .bar .etkd svg{width:1rem;height:1rem;fill:currentColor}
-@media(max-width:700px){#player .bar .etkd span{display:none}}
 
 .gr-pen.arac-pen.genis{width:min(33.75rem,calc(100vw - 1rem));height:min(21.875rem,calc(100vh - 4.375rem));min-width:16.25rem;min-height:12.5rem;resize:both;overflow:hidden;border-radius:0.75rem}
 .gr-pen .gp-ust{padding:0.1875rem 0.375rem 0.1875rem 0.5rem;gap:0.375rem}
@@ -88,7 +87,6 @@
 /* ---------- Notlar penceresi (js/notlar.js) ---------- */
 #player .bar .ustarac #zNot{width:auto;padding:0 0.625rem;gap:0.375rem;display:flex;font:700 0.8125rem "Inter";color:#fff;background:#ffffff14}
 #player .bar .ustarac #zNot:hover{background:var(--sun);color:var(--ink)}
-@media(max-width:1100px){#player .bar .ustarac #zNot span{display:none}}
 /* kitabı yatayda kaydırma: iki yanda boşluk */
 #player #pdfView{overflow-x:scroll;touch-action:none;cursor:grab;scrollbar-width:thin;scrollbar-color:#ffffff40 transparent}
 #player #pdfView .cift{flex:none;padding:0 calc(100% - 120px)}
@@ -116,4 +114,27 @@
 
 /* üst çubuk dar ekranda taşmasın: "Kapat" hep görünür */
 #player .bar .ustarac{flex:0 1 auto;max-width:none}
-@media(max-width:1500px){#player .bar .etkd span,#player .bar .ustarac #zAraclar span{display:none}}
+
+/* ===== araç barları: küçük düğmeler, hiçbir şey taşmaz (dar1-dar3 sınıflarını app.js barSigdir verir) ===== */
+#player .bar{gap:0.375rem;padding:0.3125rem 0.5rem}
+#player .bar b,.etk-gomu .eg-bar b{flex:1 1 6rem;min-width:5.5rem;font:700 0.8125rem/1.2 "Plus Jakarta Sans",sans-serif;white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#player .bar #pSaat{font-size:1.125rem!important;margin-right:0.25rem!important}
+#player .bar .ustarac{flex:0 1 auto;max-width:none;gap:1px;padding:2px}
+#player .bar .ustarac button,#player .bar .eg-kalem button,.etk-gomu .eg-bar .eg-kalem button{width:1.875rem;height:1.875rem}
+#player .bar .ustarac svg,#player .eg-kalem svg,.etk-gomu .eg-kalem svg{width:1.0625rem;height:1.0625rem}
+#player .bar .ustarac .rk,#player .bar .eg-kalem .rk,.etk-gomu .eg-bar .eg-kalem .rk{width:1.5625rem}
+#player .bar .ustarac .rk::before{width:1rem;height:1rem}
+#player .bar .ustarac .ay{height:1.25rem;margin:0 0.125rem}
+#player .bar .ustarac .sayac{font-size:0.6875rem;padding:0 0.1875rem}
+#player .bar .ustarac .git input{width:3.5rem;height:1.75rem;padding:0 0.25rem;font-size:0.8125rem;appearance:textfield;-moz-appearance:textfield}
+#player .bar .ustarac .git input::-webkit-inner-spin-button{appearance:none;margin:0}
+#player .bar .ustarac .git button{width:auto;height:1.75rem;padding:0 0.4375rem;font-size:0.6875rem}
+#player .bar .ustarac #zAraclar,#player .bar .ustarac #zNot{width:auto;padding:0 0.4375rem;gap:0.25rem;font-size:0.75rem}
+#player .bar>button,.etk-gomu .eg-bar>button{font-size:0.75rem;min-height:2.125rem;padding:0.3125rem 0.5625rem;border-radius:0.5rem;white-space:nowrap}
+.etk-gomu .eg-bar{gap:0.375rem;padding:0.3125rem 0.5rem 0.3125rem 0.75rem}
+#player .bar.dar1 .ustarac :is(#zAraclar,#zNot) span,#player .bar.dar2 .etkd span{display:none}
+#player .bar.dar3,.etk-gomu .eg-bar.dar3{flex-wrap:wrap}
+.bar.dar3 .ustarac,.bar.dar3 .eg-kalem,.eg-bar.dar3 .eg-kalem{order:9;flex:1 1 100%!important;flex-wrap:wrap;justify-content:center}
+.pdfsec.etkm button{white-space:normal!important;overflow:visible;text-align:left;height:auto;line-height:1.25}
+.pdfsec.etkm{max-height:calc(100vh - 5rem);overflow-y:auto}
+#player .bar.dar3 b,.etk-gomu .eg-bar.dar3 b{-webkit-line-clamp:5}
