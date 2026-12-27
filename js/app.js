@@ -172,8 +172,9 @@ async function cizimYaz(pid, n, s){
    KARTLAR VE PANEL
    ===================================================================== */
 const temaBilgi = (s, i) => { const t = K[s][i];
-  const etk = t.alt.reduce((n, a, j) => n + etkSay(s, i, j), 0);
-  return `${t.cilt ? `${t.cilt}. kitap · ` : ''}${t.alt.length} başlık${etk ? ` · ${etk} etkinlik` : ''}`; };
+  /* aynı içerik birden çok başlıkta geçse de temada bir kez sayılır */
+  const say = tur => new Set(t.alt.flatMap((a, j) => etkListe(s, i, j, tur).map(e => e.link))).size, tst = say('test'), etk = say('etkinlik');
+  return `${t.cilt ? `${t.cilt}. kitap · ` : ''}${t.alt.length} başlık${tst ? ` · ${tst} mini test` : ''}${etk ? ` · ${etk} etkinlik` : ''}`; };
 
 const kitapMi = s => !!(K[s] && K[s][0] && K[s][0].kitapYapi);
 const on = s => `<div class="yuz on">
@@ -196,15 +197,19 @@ const hazirEtk = (s, i, j) => { const ad = nrm(K[s][i].alt[j].ad), tema = nrm(K[
     && (e.anahtar
       ? (e.siniflar || []).includes(s) && (e.anahtar.some(k => ad.includes(nrm(k))) || ad === tema)
       : e.sinif === s && nrm(e.baslik) === ad)); };
-const etkSay = (s, i, j) => (K[s][i].alt[j].link ? 1 : 0) + hazirEtk(s, i, j).length;
+/* tur: 'test' (soru soranlar) ya da 'etkinlik'. Alt başlığın kendi bağlantısı etkinlik sayılır. */
+const TUR_YOK = {test: 'Bu başlık için henüz mini test yok.', etkinlik: 'Bu başlık için henüz etkinlik yok.'};
+const etkListe = (s, i, j, tur) => { const a = K[s][i].alt[j];
+  return [...(tur === 'etkinlik' && a.link ? [{ad: a.ad, link: a.link}] : []), ...hazirEtk(s, i, j).filter(e => (e.tur === 'test' ? 'test' : 'etkinlik') === tur)]; };
 const basPdf = (s, i, j) => (D.pdf[altAnahtar(s, i, j)] || []).slice().sort((a, b) => (b.t || 0) - (a.t || 0));
 function altKart(s, i, j){
-  const a = K[s][i].alt[j], ar = aralikAl(s, i, j), n = etkSay(s, i, j), ij = `${i}-${j}`;
+  const a = K[s][i].alt[j], ar = aralikAl(s, i, j), nt = etkListe(s, i, j, 'test').length, n = etkListe(s, i, j, 'etkinlik').length, ij = `${i}-${j}`;
   const yuk = D.yuk[altAnahtar(s, i, j)], np = basPdf(s, i, j).length;
   return `<div class="altk altsatir" data-ak="${ij}">
     <button class="dg kt bas${ar ? ' var' : ''}" data-acsayfa="${ij}" aria-label="${esc(a.ad)}: kitap sayfası"><span>Kitap sayfası</span>${ar ? `<b>s. ${ar.bas}${ar.son > ar.bas ? '–' + ar.son : ''}</b>` : ''}</button>
     <button class="altb" data-acsayfa="${ij}"><span class="aa">${esc(a.ad)}</span></button>
     <div class="dugmeler">
+      <button class="dg mt${nt ? ' var' : ''}" data-test="${ij}" aria-label="${esc(a.ad)}: mini testler">Mini test${nt ? ` <b>${nt}</b>` : ''}</button>
       <button class="dg${n ? ' var' : ''}" data-etk="${ij}" aria-label="${esc(a.ad)}: etkinlikler">Etkinlik${n ? ` <b>${n}</b>` : ''}</button>
       <button class="dg" data-yarisma="${ij}">Yarışma</button>
       <i class="dg-ayrac" aria-hidden="true"></i>
@@ -258,7 +263,7 @@ function temaSec(i, kaydir = true){
 function yenile(){
   if (!acikS) return;
   const odak = document.activeElement, sec = odak && pan.contains(odak)
-    ? ['data-acsayfa','data-etk'].map(a => odak.getAttribute(a) && `[${a}="${odak.getAttribute(a)}"]`).find(Boolean) : null;
+    ? ['data-acsayfa','data-test','data-etk'].map(a => odak.getAttribute(a) && `[${a}="${odak.getAttribute(a)}"]`).find(Boolean) : null;
   if (!K[acikS].length){ const tl = pan.querySelector('.temalar'); if (tl) tl.innerHTML = kitapYok(acikS); }
   pan.querySelectorAll('.tema').forEach(t => { const sm = t.querySelector('.ta small'); if (sm) sm.innerHTML = temaBilgi(acikS, +t.dataset.i); });
   if ($('#etkDlg').classList.contains('open')) etkCiz();
@@ -445,13 +450,12 @@ stage.addEventListener('click', e => {
   }
   const yr = e.target.closest('[data-yarisma]');
   if (yr){ const {i, j} = bul(yr.dataset.yarisma); return toast(`“${K[acikS][i].alt[j].ad}” yarışması yakında eklenecek.`); }
-  const et = e.target.closest('[data-etk]');
-  if (et){ etkHedef = bul(et.dataset.etk); oyHedef = {i: etkHedef.i, j: etkHedef.j};
-    /* tek etkinlik varsa doğrudan açılır; birden çoksa ya da hiç yoksa liste penceresi */
-    const a = K[acikS][etkHedef.i].alt[etkHedef.j], hz = hazirEtk(acikS, etkHedef.i, etkHedef.j);
-    if (a.link && !hz.length) return etkinlikAc(a.ad, a.link);
-    if (!a.link && hz.length === 1) return etkinlikAc(hz[0].ad, hz[0].link);
-    return dlgAc('#etkDlg', etkCiz); }
+  const et = e.target.closest('[data-test],[data-etk]');
+  if (et){ etkTur = et.hasAttribute('data-test') ? 'test' : 'etkinlik';
+    etkHedef = bul(et.dataset.test || et.dataset.etk); oyHedef = {i: etkHedef.i, j: etkHedef.j};
+    /* tek içerik varsa doğrudan açılır; birden çoksa ya da hiç yoksa liste penceresi */
+    const l = etkListe(acikS, etkHedef.i, etkHedef.j, etkTur);
+    return l.length === 1 ? etkinlikAc(l[0].ad, l[0].link) : dlgAc('#etkDlg', etkCiz); }
   if (e.target.closest('[data-egtam]')) return egTam(!$('#etkGomu')?.classList.contains('tam'));
   if (e.target.closest('[data-egkapat]')){ egTam(false); sonDurum({ac: null}); return temaSec(acikI, false); }
   if (e.target.closest('[data-geri]')) return kapat();
@@ -495,24 +499,22 @@ document.querySelectorAll('.dlg').forEach(d => {
   d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-kapat]')) dlgKapat(d); });
 });
 
-/* bir başlığın etkinlikleri */
-let etkHedef = null;
+/* bir başlığın mini testleri ya da etkinlikleri */
+let etkHedef = null, etkTur = 'etkinlik';
 function etkCiz(){
   const h = etkHedef; if (!h || !K[acikS][h.i]) return;
   const a = K[acikS][h.i].alt[h.j], ar = aralikAl(acikS, h.i, h.j);
-  $('#etkT').textContent = a.ad;
-  $('#etkAlt').textContent = ar ? `Kitap s. ${ar.bas}${ar.son > ar.bas ? '–' + ar.son : ''}` : 'Kitap sayfaları belirlenmedi';
-  const hz = hazirEtk(acikS, h.i, h.j);
-  $('#etkList').innerHTML = (a.link ? `<div class="ksatir"><span>Etkileşimli etkinlik</span><button type="button" data-eac="1">Aç</button></div>` : '')
-    + hz.map((e, k) => `<div class="ksatir"><span><b class="etiket">Etkileşimli</b>${esc(e.ad)}</span><button type="button" data-hz="${k}">Aç</button></div>`).join('')
-    + (!a.link && !hz.length ? '<p class="kucuk">Bu başlık için henüz etkinlik yok.</p>' : '');
+  $('#etkT').textContent = etkTur === 'test' ? 'Mini testler' : 'Etkinlikler';
+  $('#etkAlt').textContent = a.ad + (ar ? ` · Kitap s. ${ar.bas}${ar.son > ar.bas ? '–' + ar.son : ''}` : '');
+  const l = etkListe(acikS, h.i, h.j, etkTur);
+  $('#etkList').innerHTML = l.map((e, k) => `<div class="ksatir"><b class="sirano" aria-hidden="true">${k + 1}</b><span>${esc(e.ad)}</span><button type="button" data-hz="${k}" aria-label="${esc(e.ad)}: ${etkTur === 'test' ? 'başla' : 'aç'}">${etkTur === 'test' ? 'Başla' : 'Aç'}</button></div>`).join('')
+    || `<p class="kucuk">${TUR_YOK[etkTur]}</p>`;
   $('#etkSayfa').hidden = !D.yaz;
 }
 $('#etkList').addEventListener('click', e => {
   const h = etkHedef; if (!h) return;
-  if (e.target.closest('[data-eac]')){ const a = K[acikS][h.i].alt[h.j]; dlgKapat($('#etkDlg')); return etkinlikAc(a.ad, a.link); }
   const hb = e.target.closest('[data-hz]');
-  if (hb){ const ev = hazirEtk(acikS, h.i, h.j)[+hb.dataset.hz]; if (!ev) return; dlgKapat($('#etkDlg')); return etkinlikAc(ev.ad, ev.link); }
+  if (hb){ const ev = etkListe(acikS, h.i, h.j, etkTur)[+hb.dataset.hz]; if (!ev) return; dlgKapat($('#etkDlg')); return etkinlikAc(ev.ad, ev.link); }
   const ps = e.target.closest('[data-pdf]');
   if (ps){ const p = pdfBul(ps.dataset.pdf); if (!p) return; dlgKapat($('#etkDlg')); return goster({pid: p.id, baslik: p.ad, konum: 'pdf-' + p.id}); }
   const sl = e.target.closest('[data-pdfsil]');
@@ -1053,22 +1055,17 @@ const konumHedef = k => {
     if ('ara-' + kimlik(altAnahtar(acikS, i, j)) === k) return {i, j};
   return null;
 };
-function etkMenu(btn){
-  const ac = document.querySelector('.pdfsec.etkm'); if (ac){ ac.remove(); return; }
+function etkMenu(btn, tur){
+  const ac = document.querySelector('.pdfsec.etkm'); if (ac){ ac.remove(); if (ac.dataset.tur === tur) return; }
   const h = oyHedef || konumHedef(G.konum);
-  const l = [];
-  if (h && K[acikS]?.[h.i]?.alt?.[h.j]){
-    const a = K[acikS][h.i].alt[h.j];
-    if (a.link) l.push({ad: a.ad, link: a.link});
-    hazirEtk(acikS, h.i, h.j).forEach(e => l.push({ad: e.ad, link: e.link}));
-  }
+  const l = h && K[acikS]?.[h.i]?.alt?.[h.j] ? etkListe(acikS, h.i, h.j, tur) : [];
   const kitapta = !view.hidden, geri = !kitapta && sonKitap;
-  if (!l.length && !geri) return toast(h ? 'Bu başlık için henüz etkinlik yok.' : 'Bu sayfa bir başlığa bağlı değil.');
-  const m = document.createElement('div'); m.className = 'pdfsec etkm'; m.setAttribute('role', 'menu');
-  m.innerHTML = `<b>${h ? esc(K[acikS][h.i].alt[h.j].ad) + ' · ' : ''}Etkinlikler</b>`
+  if (!l.length && !geri) return toast(h ? TUR_YOK[tur] : 'Bu sayfa bir başlığa bağlı değil.');
+  const m = document.createElement('div'); m.className = 'pdfsec etkm'; m.dataset.tur = tur; m.setAttribute('role', 'menu');
+  m.innerHTML = `<b>${h ? esc(K[acikS][h.i].alt[h.j].ad) + ' · ' : ''}${tur === 'test' ? 'Mini testler' : 'Etkinlikler'}</b>`
     + (geri ? `<button role="menuitem" data-kitapa>← Kitap sayfalarına dön</button>` : '')
     + l.map((e, k) => `<button role="menuitem" data-k="${k}">${esc(e.ad)}</button>`).join('')
-    + (l.length ? '' : '<p class="kucuk" style="margin:4px 8px">Bu başlık için henüz etkinlik yok.</p>');
+    + (l.length ? '' : `<p class="kucuk" style="margin:4px 8px">${TUR_YOK[tur]}</p>`);
   document.body.append(m);
   const r = btn.getBoundingClientRect();
   m.style.left = Math.max(8, Math.min(innerWidth - m.offsetWidth - 8, r.right - m.offsetWidth)) + 'px';
@@ -1084,7 +1081,8 @@ function etkMenu(btn){
     const e = l[+b.dataset.k]; if (e){ oyHedef = h; etkinlikOynatici(e.ad, e.link); if (sonKitap){ kitaptanEtk = true; $('#pClose').textContent = 'Kitaba dön ✕'; } }
   };
 }
-$('#pEtk').onclick = e => etkMenu(e.currentTarget);
+$('#pTest').onclick = e => etkMenu(e.currentTarget, 'test');
+$('#pEtk').onclick = e => etkMenu(e.currentTarget, 'etkinlik');
 
 /* pdf.js: sayfalar tuvale çizilir (çerçeve içinde tarayıcının PDF görüntüleyicisi çalışmayabilir) */
 const PJ = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';

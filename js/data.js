@@ -32,7 +32,7 @@ window.KADEMELER = {
       alt: A("Dikdörtgenin Çevre Uzunluğu ve Alanı") },
     { ad: "Sayılar ve Nicelikler (2)", kod: "MAT.5.1", saat: 33,
       alt: [ ...A("Kesirlerin Farklı Gösterimleri"),
-             { ad: "Kesirlerin Karşılaştırılması", link: "etkinlikler/kesir-duvari.html" } ] },
+             { ad: "Kesirlerin Karşılaştırılması", link: "" } ] },
     { ad: "İstatistiksel Araştırma Süreci", kod: "MAT.5.5", saat: 24,
       alt: A("Kategorik Veri Dağılımları") },
     { ad: "İşlemlerle Cebirsel Düşünme", kod: "MAT.5.2", saat: 20,
@@ -58,7 +58,7 @@ window.KADEMELER = {
   ],
   7: [
     { ad: "Sayılar ve Nicelikler (1)", kod: "MAT.7.1", saat: 35,
-      alt: [ { ad: "Tam Sayılar", link: "etkinlikler/tam-sayi-dogrusu.html" },
+      alt: [ { ad: "Tam Sayılar", link: "" },
              ...A("Rasyonel Sayılar ve Farklı Temsilleri", "Rasyonel Sayılarda Karşılaştırma ve Sıralama", "Rasyonel Sayılarla İşlemler ve Problem Çözme") ] },
     { ad: "Geometrik Nicelikler (1)", kod: "MAT.7.4", saat: 19,
       alt: A("Cisimlerin Farklı Yönlerden Görünümleri", "Dikdörtgenler Prizmasının Hacmi ve Yüzey Alanı", "Hacim Ölçme Birimleri") },
@@ -74,7 +74,7 @@ window.KADEMELER = {
       alt: A("Teorik Olasılık") },
     { ad: "İşlemlerle Cebirsel Düşünme ve Değişimler", kod: "MAT.7.2", saat: 38,
       alt: [ ...A("Cebirsel İfadelerle İşlemler"),
-             { ad: "Denklem ve Eşitsizlikler", link: "etkinlikler/denklem-terazisi.html" },
+             { ad: "Denklem ve Eşitsizlikler", link: "" },
              ...A("İspat", "Cebirsel İfadelerle İşlemler ve Algoritma") ] },
     { ad: "Geometrik Nicelikler (2)", kod: "MAT.7.4", saat: 18,
       alt: A("Eşkenar Dörtgen ve Yamuk", "Daire ve Daire Diliminin Alanı") }
@@ -88,7 +88,7 @@ window.KADEMELER = {
       alt: A("Öznel, Deneysel ve Teorik Olasılık İlişkisi") },
     { ad: "Cebirsel Düşünme ve Değişimler", kod: "MAT.8.2", saat: 42,
       alt: [ ...A("Dik Koordinat Sistemi", "Doğrusal İlişkiden Doğrusal Fonksiyonlara"),
-             { ad: "Doğrusal Fonksiyonların Grafikleri", link: "etkinlikler/dogrusal-iliski.html" },
+             { ad: "Doğrusal Fonksiyonların Grafikleri", link: "" },
              ...A("Doğrusal Fonksiyonlar ve Algoritma") ] },
     { ad: "Geometrik Nicelikler", kod: "MAT.8.4", saat: 15,
       alt: A("Dik Prizmalar, Dikdörtgen Dik Piramit, Dik Dairesel Silindir ve Dik Dairesel Koninin Yüzey Açınımları", "Dik Dairesel Silindirin Yüzey Alanı ve Hacmi") },
@@ -99,18 +99,25 @@ window.KADEMELER = {
   ]
 };
 
-/* Hazır etkinlikler: ders kitabındaki başlık adıyla eşleşen alt başlığın Etkinlik bölümünde görünür.
-   (Başlık adı büyük/küçük harf ve boşluk farkı gözetmeden karşılaştırılır.) */
+/* Hazır mini testler ve etkinlikler. Listede yazıldıkları sırayla görünürler.
+   tur     : "test" soru soranlar (Mini test düğmesi), "etkinlik" keşif etkinlikleri (Etkinlik düğmesi)
+   tema    : yalnızca adı bunu içeren temalarda görünür
+   anahtar : başlık adında bu sözcüklerden biri geçen başlıklarda (ya da alt başlıklara bölünmemiş tema başlığında) görünür
+   (Büyük/küçük harf, boşluk ve noktalama farkı gözetilmez.) */
 window.HAZIR_ETKINLIK = [
-  {siniflar: [6], tema: "Sayılar ve Nicelikler", anahtar: ["ondalık"], ad: "Ondalık modeller, basamak değeri ve sayı doğrusu", link: "etkinlikler/6-ondalik-basamak.html"},
-  {siniflar: [6], tema: "Sayılar ve Nicelikler", anahtar: ["ondalık"], ad: "Sayı doğrusunda yuvarlama", link: "etkinlikler/6-ondalik-yuvarlama.html"},
-  {siniflar: [6], tema: "Sayılar ve Nicelikler", anahtar: ["kesir-bölme", "kesir ile bölme"], ad: "Paylaştırma, bölme ve ondalık gösterim", link: "etkinlikler/6-kesir-bolme.html"},
-  {siniflar: [6], tema: "Sayılar ve Nicelikler", anahtar: ["problem çözme", "gerçek yaşam"], ad: "Kesir, ondalık ve yüzde problemleri", link: "etkinlikler/6-gercek-yasam.html"},
-  {siniflar: [6], tema: "Sayılar ve Nicelikler", anahtar: ["uzunluk ölçme"], ad: "Birim seçme ve dönüştürme", link: "etkinlikler/6-uzunluk.html"},
-  {siniflar: [6], tema: "Sayılar ve Nicelikler", anahtar: ["ondalık", "gerçek yaşam"], ad: "10, 100, 1000 ile kısa yoldan çarpma ve bölme", link: "etkinlikler/6-kisa-yol.html"},
-  {siniflar: [6], tema: "Sayılar ve Nicelikler", anahtar: ["ondalık", "gerçek yaşam"], ad: "Tekrar: ondalık gösterimlerle toplama, çıkarma, çarpma", link: "etkinlikler/6-ondalik-islemler.html"},
-  {siniflar: [6], tema: "Sayılar ve Nicelikler", anahtar: ["ondalık", "gerçek yaşam"], ad: "Kurdele atölyesi: doğal sayıyı ondalık sayıya bölme", link: "etkinlikler/6-kurdele-bolme.html"},
-  /* tema: yalnızca adı bunu içeren temalarda görünür.
-     anahtar: başlık adında bu sözcüklerden biri geçen başlıklarda (ya da alt başlıklara bölünmemiş tema başlığında) görünür */
-  {siniflar: [5, 6, 7], tema: "Sayılar ve Nicelikler", anahtar: ["kesir", "rasyonel", "ondalık"], ad: "4 İşlem — işlemi seç, problemi çöz", link: "etkinlikler/kesir-4-islem.html"},
+  /* mini testler */
+  {tur: "test", siniflar: [6], tema: "Sayılar ve Nicelikler", anahtar: ["ondalık"], ad: "Basamak değeri ve sayı doğrusu", link: "etkinlikler/6-ondalik-basamak.html"},
+  {tur: "test", siniflar: [6], tema: "Sayılar ve Nicelikler", anahtar: ["ondalık"], ad: "Ondalık sayıları yuvarlama", link: "etkinlikler/6-ondalik-yuvarlama.html"},
+  {tur: "test", siniflar: [6], tema: "Sayılar ve Nicelikler", anahtar: ["ondalık"], ad: "Ondalık sayılarla toplama, çıkarma, çarpma", link: "etkinlikler/6-ondalik-islemler.html"},
+  {tur: "test", siniflar: [6], tema: "Sayılar ve Nicelikler", anahtar: ["ondalık"], ad: "10, 100, 1000 ile çarpma ve bölme", link: "etkinlikler/6-kisa-yol.html"},
+  {tur: "test", siniflar: [6], tema: "Sayılar ve Nicelikler", anahtar: ["kesir-bölme", "kesir ile bölme"], ad: "Kesir ve bölme ilişkisi", link: "etkinlikler/6-kesir-bolme.html"},
+  {tur: "test", siniflar: [5, 6, 7], tema: "Sayılar ve Nicelikler", anahtar: ["kesirlerin", "kesirlerle", "rasyonel sayılarla işlem"], ad: "Kesirlerle dört işlem problemleri", link: "etkinlikler/kesir-4-islem.html"},
+  {tur: "test", siniflar: [6], tema: "Sayılar ve Nicelikler", anahtar: ["problem çözme", "gerçek yaşam"], ad: "Kesir, ondalık ve yüzde problemleri", link: "etkinlikler/6-gercek-yasam.html"},
+  {tur: "test", siniflar: [6], tema: "Sayılar ve Nicelikler", anahtar: ["uzunluk ölçme"], ad: "Uzunluk birimlerini seçme ve dönüştürme", link: "etkinlikler/6-uzunluk.html"},
+  /* etkinlikler */
+  {tur: "etkinlik", siniflar: [5], tema: "Sayılar ve Nicelikler", anahtar: ["kesirlerin karşılaştır", "denk kesir"], ad: "Kesir duvarı", link: "etkinlikler/kesir-duvari.html"},
+  {tur: "etkinlik", siniflar: [6], tema: "Sayılar ve Nicelikler", anahtar: ["ondalık"], ad: "Kurdele atölyesi: ondalık sayıya bölme", link: "etkinlikler/6-kurdele-bolme.html"},
+  {tur: "etkinlik", siniflar: [7], tema: "Sayılar ve Nicelikler", anahtar: ["tam sayı"], ad: "Sayı doğrusunda tam sayılar", link: "etkinlikler/tam-sayi-dogrusu.html"},
+  {tur: "etkinlik", siniflar: [7], tema: "Cebirsel Düşünme", anahtar: ["denklem"], ad: "Denklem terazisi", link: "etkinlikler/denklem-terazisi.html"},
+  {tur: "etkinlik", siniflar: [8], tema: "Cebirsel Düşünme", anahtar: ["doğrusal ilişki", "doğrusal fonksiyonların grafik"], ad: "Doğrusal ilişkiler: eğim ve kayma", link: "etkinlikler/dogrusal-iliski.html"},
 ];

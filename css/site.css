@@ -864,3 +864,8 @@ body.etk-tam .yuz.on{visibility:hidden}
 /* bilgisayardan ders kitabı ekleme */
 .kitapb{border:0;border-radius:0.625rem;background:var(--ink);color:#fff;font:600 0.875rem "Inter";min-height:2.5rem;padding:0.5rem 0.875rem;flex:none;white-space:nowrap}
 .kitapb:focus-visible{outline:3px solid #fff;outline-offset:2px}
+/* mini test düğmeleri ve numaralı liste */
+.dg.mt.var{background:color-mix(in srgb,var(--c) 12%,var(--card))}
+#player .bar .mtd svg{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#etkList .ksatir span{white-space:normal;overflow:visible}
+#etkList .sirano{flex:none;width:1.625rem;height:1.625rem;border-radius:50%;display:grid;place-items:center;background:var(--sun);color:#0d1530;font:700 0.8125rem "Inter"}
