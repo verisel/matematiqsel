@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Uzunluk merdiveni</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="etkinlik.css?v=3">
+<style>
+[hidden]{display:none!important}
+.ust{display:flex;flex-wrap:wrap;gap:0.5rem 1.5rem;align-items:center;justify-content:space-between;margin-bottom:0.5rem}
+.ust h1{margin:0}
+.sek{display:flex;flex-wrap:wrap;gap:0.375rem}
+.sek button{background:var(--tint);color:var(--ink)}
+.sek button[aria-selected=true]{background:var(--ink);color:#fff}
+.lead{margin-bottom:0.5rem}
+.row{min-height:3rem}
+.row label{font-weight:800}
+.row .secim{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+.row .secim[aria-pressed=true]{background:var(--sun);box-shadow:inset 0 0 0 2px var(--ink)}
+.grup{display:flex;align-items:center;gap:0.5rem}
+select,input[type=text]{font:inherit;font-weight:800;font-size:1.25rem;padding:0.375rem 0.625rem;border:2px solid var(--line);border-radius:0.75rem;background:#fff;color:var(--ink)}
+input[type=text]{width:7rem}
+select:focus-visible{outline:0.1875rem solid var(--sun);outline-offset:2px}
+.sahne{overflow-x:auto;margin:0.5rem 0}
+svg{display:block;width:100%;height:auto;max-height:58vh}
+svg text{font-family:Nunito,sans-serif;font-weight:800}
+svg .bs{cursor:pointer}
+svg .bs:focus{outline:none}
+svg .bs:focus-visible .yuz{stroke:#ffd23f;stroke-width:7}
+@media(max-width:700px){.sahne svg{width:42rem;max-height:none}}
+.alt-satir{display:flex;flex-wrap:wrap;align-items:center;gap:0.25rem 1.25rem;min-height:3rem}
+.alt-satir p{margin:0}
+.alt-satir .yol{font-weight:800;color:var(--soft)}
+.m{color:#2346d8}
+</style></head>
+<body><div class="wrap">
+<div class="ust"><h1>Uzunluk merdiveni</h1>
+  <div class="sek" role="tablist" aria-label="Bölümler">
+    <button role="tab" id="t0" aria-controls="pano">1. Merdiveni kur</button>
+    <button role="tab" id="t1" aria-controls="pano">2. İn, çık</button>
+    <button role="tab" id="t2" aria-controls="pano">3. Kayıp basamak</button>
+  </div></div>
+<div id="pano" role="tabpanel">
+  <p class="lead" id="lead"></p>
+  <div class="row" id="r0"></div>
+  <div class="row" id="r1" hidden><span class="grup" id="orn"></span>
+    <span class="grup"><label for="deg">Uzunluk</label><input type="text" id="deg" inputmode="decimal" autocomplete="off" maxlength="11"><select id="degB" aria-label="Birim"></select><button class="alt" id="koy">Başla</button></span></div>
+  <div class="row" id="r2" hidden><span class="big" id="gorev"></span><button class="alt" id="yeni" style="margin-left:auto">Yeni görev →</button></div>
+  <div class="sahne" id="sahne"><svg id="s" viewBox="0 0 1000 490" role="group" aria-label="Uzunluk birimleri merdiveni"></svg></div>
+  <div class="alt-satir" role="status"><p class="big" id="esit"></p><p class="yol" id="yol"></p></div>
+  <div class="ask" id="ask"></div>
+</div>
+</div>
+<script>
+{
+const $ = id => document.getElementById(id);
+const AZ = matchMedia('(prefers-reduced-motion: reduce)');
+/* büyükten küçüğe; uzunluk tam sayı milimetre tutulur, virgül metin olarak yerleştirilir */
+const BR = [['km', 'kilometre', '1000 metre'], ['hm', 'hektometre', '100 metre'], ['dam', 'dekametre', '10 metre'], ['m', 'metre', 'temel birim'],
+  ['dm', 'desimetre', '0,1 metre'], ['cm', 'santimetre', '0,01 metre'], ['mm', 'milimetre', '0,001 metre']];
+const us = i => 6 - i, buyuk = t => t[0].toLocaleUpperCase('tr') + t.slice(1);
+const binlik = t => t.length > 4 ? t.replace(/\B(?=(\d{3})+$)/g, '\u202f') : t;
+const yaz = (mm, i) => { const u = us(i), t = String(mm).padStart(u + 1, '0');
+  const tam = t.slice(0, t.length - u), kus = u ? t.slice(-u).replace(/0+$/, '') : '';
+  return binlik(tam) + (kus ? ',' + kus : ''); };
+const oku = (t, i) => { const e = String(t).trim().replace('.', ',').match(/^(\d{1,9})(?:,(\d{1,6}))?$/); if (!e) return null;
+  const kus = (e[2] || '').replace(/0+$/, ''), u = us(i); if (kus.length > u) return null;
+  const mm = Number(e[1] + kus.padEnd(u, '0')); return mm > 0 && mm < 1e9 ? mm : null; };
+const karistir = d => { d = d.slice(); for (let i = d.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [d[i], d[j]] = [d[j], d[i]]; } return d; };
+
+/* ---------- durum ---------- */
+let bol = 0;                                   // açık bölüm
+let konan = new Set([3]), dizi = [], elde = null;   // 1. bölüm
+let mm = 3000, bas = 3, yer = 3, gez = new Set([3]), zaman = 0;   // 2 ve 3
+let hedef = 5, bitti = false;                  // 3. bölüm
+
+/* ---------- çizim ---------- */
+const G = 137, X = i => 20 + i * G, Y = i => 132 + i * 40, ALT = 434;
+const RENK = ['#1b2f8f', '#2346d8', '#5b78ea', '#141a3a', '#12a4a8', '#0b7478', '#6b3fa3'];
+function ciz(){
+  const odak = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.i : null;
+  let s = '';
+  BR.forEach(([k, ad], i) => {
+    const x = X(i), y = Y(i), var_ = bol || konan.has(i), etiket = !var_ ? `${i + 1}. basamak, boş` : bol && gez.has(i) ? `${ad}: ${yaz(mm, i)}` : ad;
+    s += `<g class="bs" data-i="${i}" role="button" tabindex="0" aria-label="${etiket}"><rect class="yuz" x="${x}" y="${y}" width="${G - 5}" height="${ALT - y}" rx="8" fill="${var_ ? RENK[i] : '#f3f5ff'}" stroke="${var_ ? RENK[i] : '#9aa3cc'}" stroke-width="3" ${var_ ? '' : 'stroke-dasharray="9 7"'}/>`
+      + (var_ ? `<text x="${x + 66}" y="${y + 32}" text-anchor="middle" font-size="31" fill="#fff">${k}</text><text x="${x + 66}" y="${y + 50}" text-anchor="middle" font-size="16" fill="#fff">${ad}</text>`
+        : `<text x="${x + 66}" y="${y + 38}" text-anchor="middle" font-size="32" fill="#5a6185">?</text>`);
+    if (bol){ const v = gez.has(i) ? yaz(mm, i) : '…';
+      s += `<rect x="${x}" y="442" width="${G - 5}" height="42" rx="8" fill="${i === yer ? '#ffd23f' : '#f3f5ff'}"/><text x="${x + 66}" y="471" text-anchor="middle" font-size="${v.length > 9 ? 18 : 23}" fill="#141a3a">${v}</text>`; }
+    else if (var_) s += `<text x="${x + 66}" y="466" text-anchor="middle" font-size="20" fill="#141a3a">${BR[i][2]}</text>`;
+    s += '</g>';
+  });
+  if (!bol && konan.size === 7) for (let i = 0; i < 6; i++) s += rozet(i, '× 10', '#0f7a4f');
+  if (bol){
+    const a = Math.min(bas, yer), b = Math.max(bas, yer), in_ = yer > bas;
+    for (let i = a; i < b; i++) s += rozet(i, in_ ? '× 10' : '÷ 10', in_ ? '#0f7a4f' : '#c2331a');
+    /* tabelalı öğrenci */
+    const cx = X(yer) + 66, y = Y(yer), v = `${yaz(mm, yer)} ${BR[yer][0]}`, w = Math.max(96, v.length * 16 + 26), tx = Math.max(4, Math.min(996 - w, cx - w / 2));
+    s += `<g pointer-events="none" stroke="#141a3a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M${cx} ${y - 76}V${y - 40}" stroke-width="5"/>
+      <path d="M${cx - 8} ${y - 18}V${y - 3}M${cx + 8} ${y - 18}V${y - 3}" stroke-width="7"/><rect x="${cx - 14}" y="${y - 44}" width="28" height="29" rx="8" fill="#ff6b4a"/><circle cx="${cx}" cy="${y - 57}" r="13" fill="#f3c69b"/>
+      <rect x="${tx}" y="${y - 124}" width="${w}" height="44" rx="10" fill="#ffd23f"/></g><text x="${tx + w / 2}" y="${y - 93}" text-anchor="middle" font-size="28" fill="#141a3a" pointer-events="none">${v}</text>`;
+  }
+  $('s').innerHTML = s;
+  if (odak != null){ const e = $('s').querySelector(`[data-i="${odak}"]`); if (e) e.focus({preventScroll: true}); }
+  const k = $('sahne'); if (bol && k.scrollWidth > k.clientWidth + 4) k.scrollLeft = (X(yer) + 66) / 1000 * k.scrollWidth - k.clientWidth / 2;
+}
+const rozet = (i, t, r) => { const x = X(i + 1) - 2, y = Y(i) - 20; return `<g pointer-events="none"><rect x="${x - 29}" y="${y - 14}" width="58" height="28" rx="14" fill="${r}"/><text x="${x}" y="${y + 6}" text-anchor="middle" font-size="18" fill="#fff">${t}</text></g>`; };
+const yazi = (e, y, sinif) => { $('esit').innerHTML = e; $('esit').className = 'big ' + (sinif || ''); $('yol').textContent = y; };
+
+/* ---------- 1. kur ---------- */
+function kurSatir(){
+  $('r0').innerHTML = konan.size === 7 ? '<button class="alt" id="bastan">Baştan kur</button>'
+    : dizi.filter(i => !konan.has(i)).map(i => `<button class="secim" data-b="${i}" aria-pressed="${i === elde}">${BR[i][0]} · ${BR[i][1]}</button>`).join('');
+}
+function kurBasla(){ konan = new Set([3]); elde = null; do dizi = karistir([0, 1, 2, 4, 5, 6]); while (dizi.every((v, i) => !i || v > dizi[i - 1])); kurSatir(); ciz(); yazi('', 'Önce bir birim, sonra koyacağınız basamağı seçin.'); }
+$('r0').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.id === 'bastan') return kurBasla();
+  elde = +b.dataset.b; kurSatir(); $('r0').querySelector(`[data-b="${elde}"]`).focus(); yazi('', `${buyuk(BR[elde][1])} hangi basamağa gelmeli?`); };
+function kurKoy(i){
+  if (konan.has(i)) return;
+  if (elde == null) return yazi('', 'Önce yukarıdan bir birim seçin.');
+  const [k, ad, anlam] = BR[elde];
+  if (i !== elde) return yazi('Tekrar düşünelim.', (elde < 3) !== (i < 3) ? `${buyuk(ad)} metreden ${elde < 3 ? 'büyük' : 'küçük'}. Metrenin ${elde < 3 ? 'üstünde' : 'altında'} mi, ${elde < 3 ? 'altında' : 'üstünde'} mı olmalı?` : `${buyuk(ad)} metrenin doğru tarafında. Metreye daha yakın mı, daha uzak mı olmalı?`, 'no');
+  konan.add(i); elde = null; kurSatir(); ciz();
+  if (konan.size === 7) yazi('Merdiven tamam!', 'Her basamak, bir altındaki basamağın 10 katı.', 'ok');
+  else yazi(i < 3 ? `1 ${k} = ${anlam.replace('metre', 'm')}` : `1 m = ${10 ** (i - 3)} ${k}`, '', 'ok');
+}
+
+/* ---------- yürüyüş ---------- */
+function yuru(son, bitince){
+  clearTimeout(zaman);
+  const adim = () => { if (yer === son) return bitince(); yer += Math.sign(son - yer); gez.add(yer); ciz(); anlat(); zaman = setTimeout(adim, yer === son ? 0 : AZ.matches ? 0 : 650); };
+  adim();
+}
+function anlat(){
+  const n = Math.abs(yer - bas), in_ = yer > bas;
+  if (!n) return yazi(`${yaz(mm, bas)} ${BR[bas][0]}`, bol === 2 ? 'Hangi basamakta olduğunu tahmin edip o basamağa dokunun.' : 'Bir basamağa dokunun.');
+  yazi(`${yaz(mm, bas)} ${BR[bas][0]} = <span class="m">${yaz(mm, yer)} ${BR[yer][0]}</span>`,
+    `${n} basamak ${in_ ? 'indik' : 'çıktık'}: ${yaz(mm, bas)}${(in_ ? ' × 10' : ' ÷ 10').repeat(n)} = ${yaz(mm, yer)}`);
+}
+const kon = (v, i) => { clearTimeout(zaman); mm = v; bas = yer = i; gez = new Set([i]); ciz(); anlat(); };
+
+/* ---------- 2. in, çık ---------- */
+const ORN = [['3', 3], ['4,5', 0], ['1750', 6], ['62', 5]];
+$('orn').innerHTML = ORN.map(o => `<button class="secim">${o[0]} ${BR[o[1]][0]}</button>`).join('');
+$('degB').innerHTML = BR.map((b, i) => `<option value="${i}">${b[0]}</option>`).join('');
+const koy = () => { const i = +$('degB').value, v = oku($('deg').value, i);
+  document.querySelectorAll('#orn button').forEach((b, n) => b.setAttribute('aria-pressed', ORN[n][0] === $('deg').value.trim() && ORN[n][1] === i));
+  if (v == null){ clearTimeout(zaman); return yazi('Bu sayı merdivene sığmıyor.', 'Tam ya da virgüllü bir sayı yazın; en küçük basamak milimetre.', 'no'); } kon(v, i); };
+document.querySelectorAll('#orn button').forEach((b, n) => b.onclick = () => { $('deg').value = ORN[n][0]; $('degB').value = ORN[n][1]; koy(); });
+$('koy').onclick = koy; $('deg').onkeydown = e => { if (e.key === 'Enter') koy(); };
+
+/* ---------- 3. kayıp basamak ---------- */
+function gorev(){
+  let v, a, b;
+  const uygun = i => v / 10 ** us(i) >= 0.01 && v / 10 ** us(i) < 100000;
+  do { const r = 2 + Math.floor(Math.random() * 97); a = Math.floor(Math.random() * 7); b = Math.floor(Math.random() * 7);
+    v = (r % 10 ? r : r + 1) * 10 ** Math.floor(Math.random() * 7);
+  } while (a === b || Math.abs(a - b) > 3 || v >= 1e9 || !uygun(a) || !uygun(b) || b === hedef);
+  hedef = b; bitti = false;
+  $('gorev').innerHTML = `${yaz(v, a)} ${BR[a][0]} = <span class="m">${yaz(v, b)}</span> <span class="no">?</span>`;
+  kon(v, a);
+}
+$('yeni').onclick = gorev;
+function tahmin(i){
+  if (bitti) return;
+  bitti = true;                                // yürürken yeni dokunuş alınmaz
+  yuru(i, () => { const y = $('yol').textContent;
+    if (i === hedef){ $('gorev').innerHTML = `${yaz(mm, bas)} ${BR[bas][0]} = <span class="ok">${yaz(mm, hedef)} ${BR[hedef][0]}</span>`; yazi('Basamağı buldunuz!', y, 'ok'); }
+    else { bitti = false; yazi(`Burada ${yaz(mm, i)} yazıyor, ${yaz(mm, hedef)} arıyoruz.`, `${i < hedef ? 'Sayının büyümesi' : 'Sayının küçülmesi'} için hangi yöne gitmeliyiz?`, 'no'); } });
+}
+
+/* ---------- ortak ---------- */
+const sec = i => bol === 0 ? kurKoy(i) : bol === 1 ? yuru(i, anlat) : tahmin(i);
+$('s').onclick = e => { const g = e.target.closest('[data-i]'); if (g) sec(+g.dataset.i); };
+$('s').onkeydown = e => { const g = e.target.closest('[data-i]'); if (g && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); sec(+g.dataset.i); } };
+const LEAD = ['Metre yerinde duruyor. Diğer birimleri büyükten küçüğe doğru basamaklarına yerleştirin.',
+  'Bir uzunluk seçin, sonra bir basamağa dokunun. Öğrenci basamak basamak yürürken tabelasındaki sayıyı izleyin.',
+  'Öğrenci merdivende yürüyecek ve tabelasında mavi sayı yazacak. Hangi basamakta duracak? Önce tahmin edin, sonra dokunun.'];
+const ASK = ['Kilo, hekto, deka, desi, santi ve mili ekleri size ne anlatıyor? Bu ekleri başka hangi ölçülerde duydunuz?',
+  'Aşağı inerken sayı neden büyüyor, yukarı çıkarken neden küçülüyor? Uzunluğun kendisi değişti mi? Kilometreden metreye inmek kaçla çarpmak demektir?',
+  'Sayıya bakarak inildiğini mi, çıkıldığını mı nasıl anladınız? Kaç basamak gidildiğini virgülden bulabilir misiniz?'];
+function sekme(n){ clearTimeout(zaman); bol = n;
+  for (let i = 0; i < 3; i++){ $('t' + i).setAttribute('aria-selected', i === n); $('t' + i).tabIndex = i === n ? 0 : -1; $('r' + i).hidden = i !== n; }
+  $('pano').setAttribute('aria-labelledby', 't' + n); $('lead').textContent = LEAD[n]; $('ask').textContent = 'Tartışalım: ' + ASK[n];
+  if (n === 0) kurBasla(); else if (n === 1){ $('deg').value = '3'; $('degB').value = 3; koy(); } else gorev(); }
+for (let i = 0; i < 3; i++){ $('t' + i).onclick = () => sekme(i);
+  $('t' + i).onkeydown = e => { const y = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? 2 : 0; if (y){ e.preventDefault(); const n = (i + y) % 3; sekme(n); $('t' + n).focus(); } }; }
+sekme(0);
+}
+</script><script src="sigdir.js?v=3"></script>
+<script>Sigdir(() => document.querySelector('.wrap'), () => innerHeight);</script>
+</body></html>
